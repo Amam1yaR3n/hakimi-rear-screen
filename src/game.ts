@@ -917,7 +917,7 @@ export class Game {
             [ID.range]: `攻击范围（叮咚鸡除外） +${l * 10}%`, [ID.cooldown]: `攻击冷却 −${l * 8}%`, [ID.recovery]: `每秒恢复 ${fmt(l * .35)} 生命`, [ID.health]: `最大生命 +${l * 20}`,
             [ID.attack]: `伤害（叮咚鸡除外） +${l * 10}%`, [ID.amount]: `攻击数量 +${l}（光环、大运、叮咚鸡、曼波除外）`, [ID.move]: `移动速度 / 蜂蜜海移动与成长 +${l * 10}%`, [ID.xp]: `经验获取 +${l * 10}%`, [ID.pickup]: `吸取范围 +${l * 20}%`, [ID.duration]: `糖块 / 卡车 / 猫耳 / 蜂蜜 / 曼波 / 龙卷风持续 +${l * 10}%`, [ID.projectileSpeed]: `糖块转速 / 卡车车速 / 猫耳速度 / 绿豆、香蕉、手里剑、龙卷风速度 / 蜂蜜海移动与成长 +${l * 10}%`,
         };
-        if (id === ID.luck) return `道具掉率 +${l * 20}% · 三项/五项宝箱 ${25 + l * 3}%/${5 + l}% · 双倍小米 ${l * 5}% · 天堂手里剑暴击率 ${fmt(20 * (1 + .2 * l))}%`;
+        if (id === ID.luck) return `道具掉率 +${l * 20}% · 三项/五项宝箱 ${25 + l * 3}%/${5 + l}% · 双倍经验球 ${l * 5}% · 天堂手里剑暴击率 ${fmt(20 * (1 + .2 * l))}%`;
         if (ITEMS[id].kind === 'passive') return passive[id];
         if (id === ID.tornado) { const s = this.tornadoStats; return `最近敌人瞄准 · ${s.count}个/批 · 15°扇形齐射 · 每0.4秒伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 速度${fmt(s.speed)} · 半径${fmt(s.radius)} · 持续${fmt(s.life)}秒 · 直线穿透，不追踪、无控制 · 多个龙卷风伤害可叠加`; }
         if (id === ID.dart) { const s = this.dartStats; return `最近敌人瞄准 · ${s.count}枚/批 · 伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 初速${fmt(s.speed)} · 半径${fmt(s.radius)} · 0.55秒折返，沿原轴线飞向身后，不追踪 · 无限穿透，同敌每0.5秒可重击 · 寿命3秒，持续时间无效 · ${this.evolved[id] ? `暴击率${fmt(s.critChance * 100)}%，2倍伤害，幸运可提高；无击退` : '命中击退；进化为金色天堂手里剑，强化单发并可暴击'}`; }
@@ -926,7 +926,7 @@ export class Game {
         if (id === ID.honey) { const s = this.honeyStats; return `${s.count}罐/批 · 每0.5秒伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 持续${fmt(s.life)}秒 · 半径${fmt(s.radius)} · ${this.evolved[id] ? '向角色汇聚并扩大至两倍；子弹速度、移动速度增强成长' : '固定地面；子弹速度、移动速度无效'} · 无减速；吸取范围不影响蜂蜜池`; }
         if (id === ID.mambo) { const s = this.mamboStats; return `每1秒伤害${fmt(s.damage)} · 宽度${fmt(s.width)} · 持续${fmt(s.life)}秒 · 间隔${fmt(s.interval)}秒 · ${this.evolved[id] ? '减速50%持续2秒，刷新不叠加；' : ''}数量、子弹速度无效`; }
         if (id === ID.ear) { const s = this.earStats; return `${s.count} 枚${this.evolved[id] ? '径向' : '抛射'}猫耳 · 伤害 ${fmt(s.damage)} · 间隔 ${fmt(s.interval)} 秒 · 寿命 ${fmt(s.life)} 秒 · 半径 ${fmt(s.radius)} · 初速 ${fmt(s.speed)} · 每枚每敌命中一次`; }
-        if (id === ID.chicken) return `间隔 ${fmt(this.chickenCooldown)} 秒 · 普通秒杀 / 精英最大生命30% · ${this.evolved[id] ? '稳定掉落、小米×2，结束吸取全部小米' : `整次保留掉落 ${fmt(this.chickenRetention * 100)}%`} · 保留已有物品和精英宝箱 · 仅冷却加成`;
+        if (id === ID.chicken) return `间隔 ${fmt(this.chickenCooldown)} 秒 · 普通秒杀 / 精英最大生命30% · ${this.evolved[id] ? '稳定掉落、经验球×2，结束吸取全部经验球' : `整次保留掉落 ${fmt(this.chickenRetention * 100)}%`} · 保留已有物品和精英宝箱 · 仅冷却加成`;
         if (id === ID.paw) return `${1 + Math.floor((l - 1) / 2) + this.amount} 次落爪 · 伤害 ${fmt((20 + 5 * (l - 1)) * this.attack)} · 间隔 ${fmt((4 - .2 * (l - 1)) * this.cooldown)} 秒${this.evolved[id] ? ' · 先竖直、再左下45°二连拍，范围一致' : ''}`;
         if (id === ID.gum) return `${1 + Math.floor((l - 1) / 2) + this.amount} 块糖 · 伤害 ${fmt((10 + 2 * (l - 1)) * this.attack)} · ${this.evolved[id] ? '永久环绕' : `持续 ${fmt((3 + .25 * (l - 1)) * this.duration)} 秒`}`;
         if (id === ID.truck) return `${this.evolved[id] ? '3 辆车并排' : '1 辆车'} · 伤害 ${fmt((60 + 15 * (l - 1)) * this.attack)} · 间隔 ${fmt((10 - .5 * (l - 1)) * this.cooldown)} 秒`;

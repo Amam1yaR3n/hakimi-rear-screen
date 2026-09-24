@@ -113,7 +113,7 @@ export class Renderer {
         if (kind === 'bomb') this.shake = .22;
         if (kind === 'kangarooImpact') this.shake = Math.max(this.shake, .18);
         const count = kind === 'kangarooImpact' ? 22 : kind === 'kill' ? 7 : kind === 'hit' ? 3 : kind === 'xp' ? 3 : 12;
-        const color = kind === 'kangarooImpact' ? '#e4c78d' : kind === 'critical' ? '#ffd35b' : kind === 'hit' ? '#fff6d5' : kind === 'heal' ? '#f6b8a8' : kind === 'xp' || kind === 'chest' ? '#ffe28b' : '#d9f4b1';
+        const color = kind === 'kangarooImpact' ? '#e4c78d' : kind === 'critical' ? '#ffd35b' : kind === 'hit' ? '#fff6d5' : kind === 'heal' ? '#f6b8a8' : kind === 'xp' ? '#b9ee80' : kind === 'chest' ? '#ffe28b' : '#d9f4b1';
         for (let i = 0; i < count; i++) {
             const a = i / count * Math.PI * 2 + this.clock, speed = kind === 'kangarooImpact' ? 100 + i % 4 * 40 : kind === 'xp' ? 22 : 35 + i % 3 * 20;
             this.particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 15, life: .38, max: .38, color, size: kind === 'kangarooImpact' ? 4 + i % 3 : kind === 'kill' ? 3 : 2 });
@@ -831,16 +831,7 @@ export class Renderer {
                 this.box(x - 3, y - 5, 6, 9, '#fff0a7', 1);
             }
             else {
-                c.save();
-                c.translate(x, y);
-                c.rotate(.5);
-                this.ellipse(.7, 1, 4.2, 7.1, '#62472030');
-                this.ellipse(0, 0, 4.1, 7, '#e9bd54', '#96713a', 1);
-                this.ellipse(-1.1, -1.7, 1.6, 3.8, '#ffe49a');
-                c.beginPath(); c.moveTo(.5, -4.3); c.quadraticCurveTo(2, 0, .7, 4.6);
-                c.strokeStyle = '#bc8e42'; c.lineWidth = .7; c.stroke();
-                this.ellipse(-.8, -4, .8, 1.2, '#fff0bc');
-                c.restore();
+                this.experienceOrb(x, y, d.value);
             }
         }
         this.honeyGround(g, ox, oy);
@@ -1496,6 +1487,28 @@ export class Renderer {
         const value = Math.max(0, Math.min(1, this.hp));
         this.box(x, y, 56, 8, '#263122', 4);
         if (value > 0) this.box(x + 2, y + 2, 52 * value, 4, value <= .25 ? '#f07868' : '#e7a394', 2);
+    }
+    private experienceOrb(x: number, y: number, value: number) {
+        const radius = value >= 16 ? 8 : value >= 4 ? 6.5 : 5.5;
+        this.ellipse(x, y + radius + 1, radius, 2, '#254b352d');
+        this.ellipse(x, y, radius + 3, radius + 3, '#b9f77b26');
+        this.ellipse(x, y, radius, radius, '#8bd65e', '#456d39', 1);
+        this.ellipse(x, y - .7, radius - 1.3, radius - 1.3, '#b9ee80');
+        this.ellipse(x - radius * .3, y - radius * .35, radius * .3, radius * .24, '#f0ffd4');
+    }
+    // Preserve the original millet artwork for future use; gameplay renders experience orbs.
+    private millet(x: number, y: number) {
+        const c = this.c;
+        c.save();
+        c.translate(x, y);
+        c.rotate(.5);
+        this.ellipse(.7, 1, 4.2, 7.1, '#62472030');
+        this.ellipse(0, 0, 4.1, 7, '#e9bd54', '#96713a', 1);
+        this.ellipse(-1.1, -1.7, 1.6, 3.8, '#ffe49a');
+        c.beginPath(); c.moveTo(.5, -4.3); c.quadraticCurveTo(2, 0, .7, 4.6);
+        c.strokeStyle = '#bc8e42'; c.lineWidth = .7; c.stroke();
+        this.ellipse(-.8, -4, .8, 1.2, '#fff0bc');
+        c.restore();
     }
     private experienceBar() {
         const c = this.c;

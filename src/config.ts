@@ -49,7 +49,7 @@ export const ITEMS: Item[] = [
     { name: '攻击范围', short: '范', color: '#b1d6a3', desc: '范围每级＋10%，叮咚鸡除外', kind: 'passive', maxLevel: 5 },
     { name: '妙脆角', short: '耳', color: '#c9b69a', desc: '旋转猫耳向上抛射，穿透沿途敌人', kind: 'weapon', maxLevel: 8, evo: '妙脆角·满天脆' },
     { name: '叮咚鸡', short: '鸡', color: '#f1ce75', desc: '突脸清屏，概率保留本次击杀掉落', kind: 'weapon', maxLevel: 8, evo: '叮咚鸡·开饭' },
-    { name: '幸运', short: '幸', color: '#98cf8b', desc: '提高掉率、多项宝箱、双倍小米与天堂手里剑暴击概率', kind: 'passive', maxLevel: 5 },
+    { name: '幸运', short: '幸', color: '#98cf8b', desc: '提高掉率、多项宝箱、双倍经验球与天堂手里剑暴击概率', kind: 'passive', maxLevel: 5 },
     { name: '南北绿豆', short: '豆', color: '#a4d277', desc: '瞄准最近敌人，逐颗发射穿透绿豆', kind: 'weapon', maxLevel: 8, evo: '南北绿豆机关炮',
       upgrades: ['自动瞄准，发射绿豆', '每批数量＋1', '批次间隔－0.1秒', '伤害＋10', '每批数量＋1', '可命中敌人数＋1', '每批数量＋1', '伤害＋10，间隔－0.1秒'] },
     { name: '蜂蜜', short: '蜜', color: '#edbd58', desc: '蜂蜜罐落地留下持续伤害的蜂蜜池', kind: 'weapon', maxLevel: 8, evo: '蜂蜜海',
