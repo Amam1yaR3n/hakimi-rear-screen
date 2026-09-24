@@ -1,4 +1,10 @@
-const names = ['hakimi', 'maodie', 'dagoujiao', 'maodie-hiss', 'hakimi-arched-hiss'] as const;
+const names = [
+    'hakimi', 'maodie', 'dagoujiao', 'maodie-hiss', 'hakimi-arched-hiss',
+    'reference/catAttackRight', 'reference/dogLeft', 'reference/dogRight',
+    'reference/dogDown', 'reference/dogUp',
+] as const;
+// The reference names dogDown/dogUp are reversed relative to movement direction.
+const dogDirections = { left: 6, right: 7, up: 8, down: 9 } as const;
 type Sprite = { normal: HTMLCanvasElement; flash: HTMLCanvasElement };
 const sprites: (Sprite | undefined)[] = [];
 
@@ -40,8 +46,9 @@ export const characterSpritesReady = Promise.all(names.map(async (name, type) =>
     }
 }));
 
-export function characterSprite(type: number, flash: boolean, hissing = false) {
-    const sprite = type === 1 && hissing ? sprites[3] ?? sprites[type] : sprites[type];
+export function characterSprite(type: number, flash: boolean, hissing = false, direction: 'left' | 'right' | 'up' | 'down' = 'right') {
+    const reference = type === 0 ? sprites[5] : type === 2 ? sprites[dogDirections[direction]] : undefined;
+    const sprite = reference ?? (type === 1 && hissing ? sprites[3] ?? sprites[type] : sprites[type]);
     return flash ? sprite?.flash : sprite?.normal;
 }
 

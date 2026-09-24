@@ -3,6 +3,7 @@ import type { EliteHiss } from './game';
 import { W, H, SAFE, ANCHOR, ITEMS, ID, ELITE_HISS } from './config';
 import { characterSprite, spinosaurusSprite } from './sprites';
 import { drawAbilityIcon } from './icons';
+import { createReferenceBackground } from './reference-background';
 export type Button = {
     x: number;
     y: number;
@@ -24,6 +25,8 @@ export class Renderer {
     private lastY = 0;
     private motion = 0;
     private lean = 0;
+    private facing = 1;
+    private referenceBackground: ReturnType<typeof createReferenceBackground>;
     private hp = 1;
     private xp = 0;
     private shake = 0;
@@ -32,7 +35,7 @@ export class Renderer {
     private chestLife = 0;
     private particles: { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number }[] = [];
     effect(kind: string, x: number, y: number) {
-        if (kind === 'reset') { this.particles = []; this.hp = 1; this.xp = 0; this.lastX = this.lastY = this.motion = this.lean = this.shake = this.noticeLife = 0; this.lastMode = ''; this.chestLife = 0; return; }
+        if (kind === 'reset') { this.particles = []; this.hp = 1; this.xp = 0; this.lastX = this.lastY = this.motion = this.lean = this.shake = this.noticeLife = 0; this.lastMode = ''; this.chestLife = 0; this.facing = 1; return; }
         if (kind === 'elite') return;
         if (kind === 'chest') this.chestLife = .6;
         if (kind === 'bomb') this.shake = .22;
@@ -49,7 +52,7 @@ export class Renderer {
     message = '';
     best = 0;
     muted = false;
-    constructor(public c: CanvasRenderingContext2D) { }
+    constructor(public c: CanvasRenderingContext2D) { this.referenceBackground = createReferenceBackground(c); }
     box(x: number, y: number, w: number, h: number, color: string, r = 10, stroke = '') { const c = this.c; c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = color; c.fill(); if (stroke) {
         c.strokeStyle = stroke;
         c.lineWidth = 2;
@@ -149,7 +152,7 @@ export class Renderer {
         }
         c.restore();
     }
-    character(type: number, x: number, y: number, scale = 1, flash = false, t = 0, movement = 1, lean = 0, hissing = false) {
+    character(type: number, x: number, y: number, scale = 1, flash = false, t = 0, movement = 1, lean = 0, hissing = false, direction: 'left' | 'right' | 'up' | 'down' = 'right') {
         const c = this.c;
         c.save();
         c.translate(x, y - Math.abs(Math.sin(t * 10)) * 2.5 * movement);
@@ -157,8 +160,9 @@ export class Renderer {
         c.rotate(Math.sin(t * 7) * .035 * movement + lean);
         const outline = '#202720';
         this.ellipse(0, 27, 28, 7, '#00000028');
-        const sprite = characterSprite(type, flash, hissing);
+        const sprite = characterSprite(type, flash, hissing, direction);
         if (sprite) {
+            if (type === 0 && direction === 'left') c.scale(-1, 1);
             c.drawImage(sprite, -36, -40, 72, 72);
             c.restore();
             return;
@@ -407,6 +411,9 @@ export class Renderer {
         const dx = g.player.x - this.lastX, dy = g.player.y - this.lastY;
         this.motion += ((Math.hypot(dx, dy) > .01 ? 1 : 0) - this.motion) * blend;
         this.lean += (Math.sign(dx) * .07 - this.lean) * blend;
+        if (Math.abs(dx) > .01) this.facing = dx < 0 ? -1 : 1;
+        const latestWave = g.waves[g.waves.length - 1];
+        if (latestWave && Math.abs(Math.cos(latestWave.angle)) > .2) this.facing = Math.cos(latestWave.angle) < 0 ? -1 : 1;
         this.lastX = g.player.x; this.lastY = g.player.y;
         this.hp += (Math.max(0, g.player.hp / g.maxHP) - this.hp) * blend;
         this.xp += (Math.min(1, g.xp / g.need) - this.xp) * blend;
@@ -420,22 +427,11 @@ export class Renderer {
 
         this.buttons = [];
         c.clearRect(0, 0, W, H);
-        c.fillStyle = '#83b65c';
-        c.fillRect(0, 0, W, H);
+        this.referenceBackground.background(this.clock);
         c.save();
         c.translate(Math.sin(this.clock * 75) * this.shake * 9, Math.cos(this.clock * 63) * this.shake * 6);
-        // Seamless green meadow with grass tufts and clover.
         const ox = ANCHOR.x - g.player.x, oy = ANCHOR.y - g.player.y;
-        for (let iy = Math.floor(-oy / 64); iy < (H - oy) / 64 + 1; iy++)
-            for (let ix = Math.floor(-ox / 64); ix < (W - ox) / 64 + 1; ix++) {
-                const hash = Math.abs(Math.sin(ix * 127.1 + iy * 311.7) * 43758.5453) % 1, x = ix * 64 + ox, y = iy * 64 + oy;
-                if (hash < .42) {
-                    this.line(x + 12, y + 10, x + 9, y + 5, '#589044', 2);
-                    this.line(x + 12, y + 10, x + 17, y + 3, '#589044', 2);
-                }
-                else if (hash > .82)
-                    this.ellipse(x + 15, y + 18, 6, 3, '#a0c877');
-            }
+        this.referenceBackground.decorations(ox, oy);
         const sx = (x: number) => x + ox, sy = (y: number) => y + oy;
         for (const d of g.drops) {
             const x = sx(d.x), y = sy(d.y) + (d.chest || d.kind ? Math.sin(g.time * 3 + d.x) * 2 : 0);
@@ -489,8 +485,12 @@ export class Renderer {
             if (x < -50 || x > W + 50 || y < -50 || y > H + 50)
                 continue;
             const braced = !!e.hiss && e.hiss.phase !== 'chase';
+            const targetX = g.player.x - e.x, targetY = g.player.y - e.y;
+            // The reference's dogDown image is the back view (moving upward).
+            const direction = Math.abs(targetX) >= Math.abs(targetY)
+                ? (targetX < 0 ? 'left' : 'right') : (targetY < 0 ? 'up' : 'down');
             this.character(e.elite ? 1 : 2, x, y, e.elite ? 1.05 : .62, e.flash > 0,
-                g.time + e.x * .007 + e.y * .009, braced ? 0 : 1, 0, e.hiss?.phase === 'recovery');
+                g.time + e.x * .007 + e.y * .009, braced ? 0 : 1, 0, e.hiss?.phase === 'recovery', direction);
             if (g.spinosaurusActive) {
                 const top = y - (e.elite ? 48 : 32);
                 this.box(x - 5, top - 8, 10, 17, '#303b2de6', 4);
@@ -508,8 +508,8 @@ export class Renderer {
         }
         for (const wave of g.waves) {
             c.save();
-            c.globalAlpha = Math.min(1, (1 - wave.radius / wave.maxRadius) * 2);
-            this.sonicBands(sx(wave.x), sy(wave.y), wave.radius, wave.angle, wave.halfAngle, g.evolved[ID.hiss]);
+            c.globalAlpha = Math.max(0, 1 - wave.radius / wave.maxRadius);
+            this.sonicBands(sx(wave.x), sy(wave.y), wave.radius, wave.angle, wave.halfAngle, wave.maxRadius);
             c.restore();
         }
         this.newAttacks(g, ox, oy);
@@ -517,7 +517,7 @@ export class Renderer {
         this.eliteHisses(g, ox, oy, true);
         if (g.spinosaurusActive) {
             this.spinosaurus(ANCHOR.x, ANCHOR.y, .85, g.invulnerable > 0, g.time, this.motion, this.lean);
-        } else this.character(0, ANCHOR.x, ANCHOR.y, .85, g.invulnerable > 0, g.time, this.motion, this.lean);
+        } else this.character(0, ANCHOR.x, ANCHOR.y, .85, g.invulnerable > 0, g.time, this.motion, this.lean, false, this.facing < 0 ? 'left' : 'right');
         if (g.slash) {
             this.clawSwipe(g);
         }
@@ -581,29 +581,27 @@ export class Renderer {
         if (icon) this.poly([[0,-5],[3,0],[0,5],[-3,0]], evolved ? '#fff4c9' : '#fff0ee', '');
         c.restore();
     }
-    private sonicBands(x: number, y: number, radius: number, angle: number, halfAngle: number, evolved: boolean, icon = false) {
-        const c = this.c, spacing = icon ? 6 : 15;
-        c.save(); c.translate(x, y); c.rotate(angle); c.lineJoin = 'round'; c.lineCap = 'round';
-        for (let i = 0; i < (evolved ? 4 : 3); i++) {
-            const r = radius - i * spacing;
-            if (r <= 1) continue;
-            const thickness = Math.min(r * .38, icon ? 3 : 7 - i * .8);
-            // A tapered inner curve gives the wave a broad center and fine tips.
-            c.beginPath(); c.arc(0, 0, r, -halfAngle, halfAngle);
-            for (let step = 16; step >= 0; step--) {
-                const t = step / 16, a = -halfAngle + t * halfAngle * 2;
-                const inner = r - thickness * (.18 + .82 * Math.sin(Math.PI * t));
-                c.lineTo(Math.cos(a) * inner, Math.sin(a) * inner);
-            }
-            c.closePath(); c.fillStyle = i === 0 ? '#e1fff1' : i % 2 ? '#9cdcc6' : '#c4f1dd'; c.fill();
-            c.strokeStyle = icon ? '#548a76' : '#69aa9188'; c.lineWidth = icon ? .8 : 1; c.stroke();
-        }
-        if (radius > spacing) {
-            const r = Math.max(2, radius - spacing * 1.5), size = icon ? 1.8 : Math.min(3.5, radius * .035);
-            for (const side of [-1, 1]) {
-                const a = side * halfAngle * .6;
-                this.ellipse(Math.cos(a)*r, Math.sin(a)*r, size*1.6, size, '#d8f8e9aa');
-            }
+    private sonicBands(x: number, y: number, radius: number, angle: number, halfAngle: number, maxRadius: number) {
+        if (radius <= 0 || maxRadius <= 0) return;
+        const c = this.c;
+        // Reference drawBlast/puff artwork, scaled to the existing wave's range.
+        // Keep the glow and puffs inside the gameplay sector as the wave travels.
+        const scale = maxRadius / 290, outerWidth = Math.min(31 * scale, radius);
+        c.save(); c.translate(x, y); c.rotate(angle); c.lineCap = 'round';
+        c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, radius, -halfAngle, halfAngle); c.closePath(); c.clip();
+        const arcRadius = Math.max(0, radius - outerWidth / 2);
+        c.beginPath(); c.arc(0, 0, arcRadius, -halfAngle, halfAngle);
+        c.strokeStyle = '#62e8ff55'; c.lineWidth = outerWidth; c.stroke();
+        c.strokeStyle = '#eaffff'; c.lineWidth = Math.min(17 * scale, outerWidth); c.stroke();
+        for (let i = 0; i < 4; i++) {
+            c.save();
+            c.translate(radius * (.35 + i * .18), (i - 1.5) * 16 * scale);
+            c.scale(.73 * scale, .73 * scale);
+            this.ellipse(-8, 1, 9, 12, '#f7ffff');
+            this.ellipse(0, -7, 11, 14, '#f7ffff');
+            this.ellipse(9, 2, 9, 12, '#f7ffff');
+            this.ellipse(0, 8, 12, 9, '#f7ffff');
+            c.restore();
         }
         c.restore();
     }
