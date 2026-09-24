@@ -469,11 +469,7 @@ export class Renderer {
                 this.box(x - 3, y - 5, 6, 9, '#fff0a7', 1);
             }
             else {
-                c.save();
-                c.translate(x, y);
-                c.rotate(.5);
-                this.ellipse(0, 0, 3.5, 6, '#e2b951', '#8e7338');
-                c.restore();
+                this.experienceOrb(x, y, d.value);
             }
         }
         this.honeyGround(g, ox, oy);
@@ -580,6 +576,14 @@ export class Renderer {
         }
         if (icon) this.poly([[0,-5],[3,0],[0,5],[-3,0]], evolved ? '#fff4c9' : '#fff0ee', '');
         c.restore();
+    }
+    private experienceOrb(x: number, y: number, value: number) {
+        const radius = value >= 16 ? 8 : value >= 4 ? 6.5 : 5.5;
+        this.ellipse(x, y + radius + 1, radius, 2, '#254b352d');
+        this.ellipse(x, y, radius + 3, radius + 3, '#b9f77b26');
+        this.ellipse(x, y, radius, radius, '#8bd65e', '#456d39', 1);
+        this.ellipse(x, y - .7, radius - 1.3, radius - 1.3, '#b9ee80');
+        this.ellipse(x - radius * .3, y - radius * .35, radius * .3, radius * .24, '#f0ffd4');
     }
     private sonicBands(x: number, y: number, radius: number, angle: number, halfAngle: number, maxRadius: number) {
         if (radius <= 0 || maxRadius <= 0) return;
