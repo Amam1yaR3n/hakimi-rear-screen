@@ -1,4 +1,5 @@
-import { CFG, ANCHOR, W, H, SAFE, ITEMS, ID, ELITE_HISS } from './config';
+import { CFG, ANCHOR, SAFE, ITEMS, ID, ELITE_HISS } from './config';
+import { screenView } from './screen-layout';
 export type Mode = 'ready' | 'playing' | 'paused' | 'details' | 'choice' | 'evolution' | 'chest' | 'over';
 export type EliteHiss = {
     phase: 'chase' | 'windup' | 'recovery';
@@ -214,7 +215,7 @@ export class Game {
         this.honeyPools = this.honeyPools.filter(p => p.life > 1e-9);
         for (const wave of this.mamboWaves) {
             for (const [uid, until] of wave.hits) if (until <= this.time + 1e-9) wave.hits.delete(uid);
-            for (const e of this.enemies) if (e.alive && Math.abs(e.x - this.player.x) <= wave.width / 2 + e.r && e.y + e.r >= this.player.y - ANCHOR.y && e.y - e.r <= this.player.y + H - ANCHOR.y && !wave.hits.has(e.uid)) {
+            for (const e of this.enemies) if (e.alive && Math.abs(e.x - this.player.x) <= wave.width / 2 + e.r && e.y + e.r >= this.player.y + screenView.top - ANCHOR.y && e.y - e.r <= this.player.y + screenView.bottom - ANCHOR.y && !wave.hits.has(e.uid)) {
                 this.damage(e, wave.damage); wave.hits.set(e.uid, this.time + 1);
                 if (wave.evolved) e.slowUntil = this.time + 2;
             }
@@ -289,13 +290,13 @@ export class Game {
         this.mode = 'chest'; this.onSound(count === 5 ? 'evolve' : 'chest');
     }
     spawnEnemy(elite = false) { if (!elite && this.enemies.length >= CFG.enemyCap)
-        return; const side = Math.floor(this.rng() * 4); let x = -ANCHOR.x - 45, y = -ANCHOR.y - 45; if (side === 0 || side === 1) {
-        x += this.rng() * (W + 90);
-        y = side === 0 ? y : H - ANCHOR.y + 45;
+        return; const side = Math.floor(this.rng() * 4); let x = screenView.left - ANCHOR.x - 45, y = screenView.top - ANCHOR.y - 45; if (side === 0 || side === 1) {
+        x += this.rng() * (screenView.width + 90);
+        y = side === 0 ? y : screenView.bottom - ANCHOR.y + 45;
     }
     else {
-        y += this.rng() * (H + 90);
-        x = side === 2 ? x : W - ANCHOR.x + 45;
+        y += this.rng() * (screenView.height + 90);
+        x = side === 2 ? x : screenView.right - ANCHOR.x + 45;
     } const hp = CFG.enemyHP(this.time) * (elite ? 12 : 1); const e = this.pool.pop() ?? {} as Enemy; Object.assign(e, { uid: this.nextEnemyId++, x: this.player.x + x, y: this.player.y + y, hp, max: hp, r: elite ? 27 : 17, elite, flash: 0, alive: true, slowUntil: 0,
         hiss: elite ? { phase: 'chase', kind: 'circle', remaining: ELITE_HISS.firstDelay, x: 0, y: 0, angle: 0 } : undefined }); this.enemies.push(e); }
     hurtPlayer(amount: number) {
@@ -373,7 +374,7 @@ export class Game {
             this.bombFlash = .45;
             for (const e of this.enemies) {
                 const x = e.x - this.player.x + ANCHOR.x, y = e.y - this.player.y + ANCHOR.y;
-                if (x + e.r >= SAFE && x - e.r <= W && y + e.r >= 0 && y - e.r <= H) this.damage(e, e.elite ? e.max * .5 : e.hp);
+                if (x + e.r >= SAFE && x - e.r <= screenView.right && y + e.r >= screenView.top && y - e.r <= screenView.bottom) this.damage(e, e.elite ? e.max * .5 : e.hp);
             }
         } else if (d.kind === 'spinosaurus') {
             this.spinosaurusUntil = this.time + 10;
@@ -383,7 +384,7 @@ export class Game {
         if (d.kind) this.onSound('chest');
     }
     schedule(delay: number, run: () => void) { if (delay <= 0) run(); else this.pending.push({ delay, run }); }
-    visibleEnemies() { return this.enemies.filter(e => e.alive && e.x - this.player.x + ANCHOR.x >= SAFE && e.x - this.player.x + ANCHOR.x <= W && e.y - this.player.y + ANCHOR.y >= 0 && e.y - this.player.y + ANCHOR.y <= H); }
+    visibleEnemies() { return this.enemies.filter(e => e.alive && e.x - this.player.x + ANCHOR.x >= SAFE && e.x - this.player.x + ANCHOR.x <= screenView.right && e.y - this.player.y + ANCHOR.y >= screenView.top && e.y - this.player.y + ANCHOR.y <= screenView.bottom); }
     pawStrike(x: number, y: number, radius: number, damage: number, angle = 0) {
         this.paws.push({ x, y, radius, age: 0, angle });
         // Give the falling paw a brief, readable wind-up before impact.
@@ -405,8 +406,8 @@ export class Game {
     }
     summonTrucks() {
         const side = Math.floor(this.rng() * 4), dx = side === 0 ? 1 : side === 1 ? -1 : 0, dy = side === 2 ? 1 : side === 3 ? -1 : 0;
-        const x = this.player.x + (side === 0 ? -ANCHOR.x - 90 * this.attackRange : side === 1 ? W - ANCHOR.x + 90 * this.attackRange : 0);
-        const y = this.player.y + (side === 2 ? -ANCHOR.y - 90 * this.attackRange : side === 3 ? H - ANCHOR.y + 90 * this.attackRange : 0);
+        const x = this.player.x + (side === 0 ? screenView.left - ANCHOR.x - 90 * this.attackRange : side === 1 ? screenView.right - ANCHOR.x + 90 * this.attackRange : 0);
+        const y = this.player.y + (side === 2 ? screenView.top - ANCHOR.y - 90 * this.attackRange : side === 3 ? screenView.bottom - ANCHOR.y + 90 * this.attackRange : 0);
         const count = (this.evolved[ID.truck] ? 3 : 1);
         for (let i = 0; i < count; i++) {
             const offset = (i - (count - 1) / 2) * 76 * this.attackRange;
@@ -436,7 +437,7 @@ export class Game {
             const rewards = chicken.evolved || this.rng() < this.chickenRetention;
             for (const e of this.enemies) {
                 const x = e.x - this.player.x + ANCHOR.x, y = e.y - this.player.y + ANCHOR.y;
-                if (e.alive && x + e.r >= SAFE && x - e.r <= W && y + e.r >= 0 && y - e.r <= H)
+                if (e.alive && x + e.r >= SAFE && x - e.r <= screenView.right && y + e.r >= screenView.top && y - e.r <= screenView.bottom)
                     this.damage(e, e.elite ? e.max * .3 : e.hp, rewards, chicken.evolved ? 2 : 1);
             }
             this.onSound('evolve');

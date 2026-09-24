@@ -6,6 +6,7 @@ import { drawAbilityIcon } from './icons';
 import { createReferenceBackground } from './reference-background';
 import { cameraCutouts, cameraRingStyle } from './camera-layout';
 import type { CameraCutout } from './camera-layout';
+import { screenView } from './screen-layout';
 export type Button = {
     x: number;
     y: number;
@@ -260,7 +261,7 @@ export class Renderer {
         const c = this.c, age = g.chicken.age;
         const growth = Math.min(1, age / CHICKEN_IMPACT);
         const fade = age <= CHICKEN_IMPACT ? 1 : Math.max(0, (CHICKEN_DURATION - age) / (CHICKEN_DURATION - CHICKEN_IMPACT));
-        c.save(); c.beginPath(); c.rect(SAFE,0,W-SAFE,H); c.clip();
+        c.save(); c.beginPath(); c.rect(SAFE,screenView.top,screenView.right-SAFE,screenView.height); c.clip();
         c.globalAlpha = fade;
         const scale = .15 + 4.7 * growth * growth;
         if (g.chicken.evolved) {
@@ -279,10 +280,10 @@ export class Renderer {
     }
     newAttacks(g: Game, ox: number, oy: number) {
         const c = this.c;
-        c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+        c.save(); c.beginPath(); c.rect(screenView.left, screenView.top, screenView.width, screenView.height); c.clip();
         for (const ear of g.ears) {
             const x = ear.x + ox, y = ear.y + oy;
-            if (x + ear.radius < 0 || x - ear.radius > W || y + ear.radius < 0 || y - ear.radius > H) continue;
+            if (x + ear.radius < screenView.left || x - ear.radius > screenView.right || y + ear.radius < screenView.top || y - ear.radius > screenView.bottom) continue;
             this.catEar(x,y,ear.radius,ear.angle);
         }
         for (const t of g.trucks) {
@@ -428,7 +429,7 @@ export class Renderer {
         this.shake = Math.max(0, this.shake - dt);
 
         this.buttons = [];
-        c.clearRect(0, 0, W, H);
+        c.clearRect(screenView.left, screenView.top, screenView.width, screenView.height);
         this.referenceBackground.background(this.clock);
         c.save();
         c.translate(Math.sin(this.clock * 75) * this.shake * 9, Math.cos(this.clock * 63) * this.shake * 6);
@@ -437,7 +438,7 @@ export class Renderer {
         const sx = (x: number) => x + ox, sy = (y: number) => y + oy;
         for (const d of g.drops) {
             const x = sx(d.x), y = sy(d.y) + (d.chest || d.kind ? Math.sin(g.time * 3 + d.x) * 2 : 0);
-            if (x < -20 || x > W + 20 || y < -20 || y > H + 20)
+            if (x < screenView.left - 20 || x > screenView.right + 20 || y < screenView.top - 20 || y > screenView.bottom + 20)
                 continue;
             if (d.kind) {
                 this.ellipse(x, y + 13, 16, 5, '#254b352d');
@@ -484,7 +485,7 @@ export class Renderer {
         for (const e of [...g.enemies].sort((a, b) => a.y - b.y)) {
             if (!e.alive) continue;
             const x = sx(e.x), y = sy(e.y);
-            if (x < -50 || x > W + 50 || y < -50 || y > H + 50)
+            if (x < screenView.left - 50 || x > screenView.right + 50 || y < screenView.top - 50 || y > screenView.bottom + 50)
                 continue;
             const braced = !!e.hiss && e.hiss.phase !== 'chase';
             const targetX = g.player.x - e.x, targetY = g.player.y - e.y;
@@ -536,7 +537,7 @@ export class Renderer {
         }
         c.restore();
         if (this.noticeLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.noticeLife * 3); this.box(493, 119, 190, 32, '#303b2de8', 10); this.text(this.notice, 588, 135, 16, '#ffe3a1', 'center'); c.restore(); }
-        if (g.bombFlash > 0) { c.fillStyle = `rgba(255,232,163,${g.bombFlash * .55})`; c.fillRect(0, 0, W, H); }
+        if (g.bombFlash > 0) { c.fillStyle = `rgba(255,232,163,${g.bombFlash * .55})`; c.fillRect(screenView.left, screenView.top, screenView.width, screenView.height); }
         this.chickenOverlay(g);
         this.chestArrows(g, ox, oy);
         this.hud(g);
@@ -658,12 +659,12 @@ export class Renderer {
             c.restore();
         }
         for (const wave of g.mamboWaves) {
-            c.save(); c.beginPath(); c.rect(ANCHOR.x-wave.width/2,0,wave.width,H); c.clip();
-            c.fillStyle=wave.evolved?'#c790ee25':'#8ed6d51c';c.fillRect(ANCHOR.x-wave.width/2,0,wave.width,H);
-            this.line(ANCHOR.x-wave.width/2,0,ANCHOR.x-wave.width/2,H,'#e3b7f777',2);
-            this.line(ANCHOR.x+wave.width/2,0,ANCHOR.x+wave.width/2,H,'#b2e9d777',2);
+            c.save(); c.beginPath(); c.rect(ANCHOR.x-wave.width/2,screenView.top,wave.width,screenView.height); c.clip();
+            c.fillStyle=wave.evolved?'#c790ee25':'#8ed6d51c';c.fillRect(ANCHOR.x-wave.width/2,screenView.top,wave.width,screenView.height);
+            this.line(ANCHOR.x-wave.width/2,screenView.top,ANCHOR.x-wave.width/2,screenView.bottom,'#e3b7f777',2);
+            this.line(ANCHOR.x+wave.width/2,screenView.top,ANCHOR.x+wave.width/2,screenView.bottom,'#b2e9d777',2);
             for(let i=0;i<24;i++) {
-                const y=(i*47+g.time*80)%H, x=ANCHOR.x+Math.sin(i*2.4+g.time*3)*wave.width*.38;
+                const y=screenView.top+(i*47+g.time*80)%screenView.height, x=ANCHOR.x+Math.sin(i*2.4+g.time*3)*wave.width*.38;
                 this.text(i%2?'♪':'♫',x,y, wave.evolved?23:17,['#bc85df','#5fbdac','#e7b84b'][i%3],'center');
             }
             c.restore();
@@ -680,10 +681,10 @@ export class Renderer {
         for (const d of g.drops) {
             if (!d.chest) continue;
             const x = d.x + ox, y = d.y + oy;
-            if (x >= SAFE + 14 && x <= W - 14 && y >= 14 && y <= H - 14) continue;
+            if (x >= SAFE + 14 && x <= screenView.right - 14 && y >= screenView.top + 14 && y <= screenView.bottom - 14) continue;
             const dx = x - ANCHOR.x, dy = y - ANCHOR.y;
-            const t = Math.min(dx < 0 ? (SAFE + 24 - ANCHOR.x) / dx : dx > 0 ? (W - 24 - ANCHOR.x) / dx : Infinity,
-                dy < 0 ? (120 - ANCHOR.y) / dy : dy > 0 ? (H - 26 - ANCHOR.y) / dy : Infinity);
+            const t = Math.min(dx < 0 ? (SAFE + 24 - ANCHOR.x) / dx : dx > 0 ? (screenView.right - 24 - ANCHOR.x) / dx : Infinity,
+                dy < 0 ? (screenView.top + 120 - ANCHOR.y) / dy : dy > 0 ? (screenView.bottom - 26 - ANCHOR.y) / dy : Infinity);
             const px = ANCHOR.x + dx * t, py = ANCHOR.y + dy * t;
             const c = this.c; c.save(); c.translate(px, py); c.rotate(Math.atan2(dy, dx));
             this.poly([[12,0],[-6,-8],[-3,0],[-6,8]], '#ffe59b', '#54412c'); c.restore();
@@ -723,7 +724,7 @@ export class Renderer {
             this.text(r.kind==='heal'?'生命恢复':r.kind==='evolution'?ITEMS[r.id].evo!:ITEMS[r.id].name,x+width/2,365,count===5?12:15,'#f5f0df','center');
             this.text(r.kind==='heal'?'+30 生命':r.kind==='evolution'?'进化完成':`Lv.${r.level-1} → ${r.level}`,x+width/2,391,12,color,'center');
         });
-        this.buttons = [{ x: 0, y: 0, w: W, h: H, action: 'chest' }];
+        this.buttons = [{ x: screenView.left, y: screenView.top, w: screenView.width, h: screenView.height, action: 'chest' }];
     }
     resetDetails() { this.detailsScroll = 0; this.detailsMaxScroll = 0; this.hover = this.pressed = ''; }
     scrollDetails(delta: number) {
@@ -813,7 +814,7 @@ export class Renderer {
         }
         this.line(846,20,846,33,ink,3); this.line(854,20,854,33,ink,3);
     }
-    backdrop() { this.c.fillStyle = '#1e261cc9'; this.c.fillRect(0, 0, W, H); }
+    backdrop() { this.c.fillStyle = '#1e261cc9'; this.c.fillRect(screenView.left, screenView.top, screenView.width, screenView.height); }
     panel(title: string, subtitle: string, body: () => void) { this.backdrop(); this.c.save(); this.c.globalAlpha = this.entrance(); this.box(316, 126, 545, 332, '#202a20', 18, '#566147'); this.text(title, 588, 183, 31, '#e9ead7', 'center', 800); this.text(subtitle, 588, 222, 13, '#aeba98', 'center'); body(); this.c.restore(); }
     choices(g: Game) {
         this.backdrop();
