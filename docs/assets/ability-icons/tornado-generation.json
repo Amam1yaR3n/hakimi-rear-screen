@@ -1,0 +1,24 @@
+{
+  "tool": "built-in image_gen",
+  "references": [
+    "honey.png",
+    "bean-evolved.png"
+  ],
+  "jobs": [
+    {
+      "key": "tornado",
+      "name": "龙卷风",
+      "prompt": "Use case: stylized-concept. Create ONE standalone ability icon for a cartoon Canvas survival game. Reference images are STYLE references ONLY: match thick dark charcoal-green rounded outlines, flat cartoon shapes, restrained fills, cream highlights and a bold silhouette readable at 30px. Centered square composition with transparent margins, subject occupies around 80-85% of canvas. No text, numbers, frame, tile, backdrop, cast shadow, realistic smoke or 3D. Do not depict honey or beans. Require a REAL transparent background with alpha, PNG output. Save output file. Subject: ONE compact upright swirling tornado funnel, broad rounded elliptical top narrowing into curled pointed base, 3-4 clean spiral bands, grey-white body and pale cyan wind lines. Normal version, no gold accents.",
+      "source": "/Users/huxiaoyu/.codex/generated_images/01a0cd69-9447-7413-ab44-6df4614c00bb/exec-df525f2c-a7ae-4eab-a1a6-41827510b88e.png",
+      "has_transparent_pixels": true
+    },
+    {
+      "key": "tornado-evolved",
+      "name": "超级龙卷风",
+      "prompt": "Use case: stylized-concept. Create ONE standalone ability icon for a cartoon Canvas survival game. Reference images are STYLE references ONLY: match thick dark charcoal-green rounded outlines, flat cartoon shapes, restrained fills, cream highlights and a bold silhouette readable at 30px. Centered square composition with transparent margins, subject occupies around 80-85% of canvas. No text, numbers, frame, tile, backdrop, cast shadow, realistic smoke or 3D. Do not depict honey or beans. Require a REAL transparent background with alpha, PNG output. Save output file. Subject: ONE powerful upright swirling tornado funnel, broad rounded elliptical top narrowing into curled pointed base, 4-5 clean spiral bands, grey-white and pale cyan body. Evolved version has a fuller wider silhouette and clean GOLD and cream wind ribbons spiraling around the funnel. No lightning or extra powers.",
+      "source": "/Users/huxiaoyu/.codex/generated_images/01a0cd69-9447-7413-ab44-6df4614c00bb/exec-5cb70165-84da-4909-a2a6-2ba37b17e2dc.png",
+      "has_transparent_pixels": true
+    }
+  ],
+  "status": "complete"
+}

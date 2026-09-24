@@ -1,11 +1,13 @@
+import { drawShuriken } from './shuriken-art';
 import { ID } from './config';
+import { abilityArtwork } from './ability-art';
 
-// UI artwork only: these paths deliberately do not share battle rendering helpers.
+// UI artwork; shuriken silhouettes are shared with their battle projectiles.
 const backgrounds = [
     '#cce5aa', '#d8c9ef', '#f4bfac', '#d5e4e2', '#f3c7d7', '#f4b9b3',
     '#d1e4d8', '#efc4e0', '#bce0ec', '#f2c8ac', '#f0dfac', '#dfc9ec',
     '#cce3b9', '#eee0b5', '#bfe3d9', '#ced5ed', '#c3dbed', '#c7dfce',
-    '#e6d2bc', '#f1dfac', '#c4e2bb', '#d8e7ad', '#f2d49c', '#d9c8ed',
+    '#e6d2bc', '#f1dfac', '#c4e2bb', '#d8e7ad', '#f2d49c', '#d9c8ed', '#f5df91', '#cbd1dc', '#cce4e5',
 ];
 const paths = new Map<string, Path2D>();
 function geometry(data: string) {
@@ -15,28 +17,53 @@ function geometry(data: string) {
 }
 
 export function drawAbilityIcon(c: CanvasRenderingContext2D, id: number, x: number, y: number, size: number, evolved: boolean) {
-    const ink = '#40534e', cream = '#fff8e7', light = '#fffdf4';
+    // First illustration batch: shared charcoal outlines and flat, muted fills.
+    // Keep silhouettes legible at the HUD's 30px size; no character-specific markings.
+    const illustrated = id === ID.hiss || id === ID.claw || id === ID.truck;
+    const ink = illustrated ? '#30382f' : '#40534e', cream = '#fff8e7', light = '#fffdf4';
+    const outlineWidth = illustrated ? 1.9 : 1.65;
     c.save(); c.translate(x, y); c.scale(size / 40, size / 40);
     c.lineCap = 'round'; c.lineJoin = 'round';
     const shape = (data: string, fill: string, outline = true) => {
         const path = geometry(data);
         c.fillStyle = fill; c.fill(path);
-        if (outline) { c.strokeStyle = ink; c.lineWidth = 1.65; c.stroke(path); }
+        if (outline) { c.strokeStyle = ink; c.lineWidth = outlineWidth; c.stroke(path); }
     };
-    const stroke = (data: string, color = ink, width = 1.65) => {
+    const stroke = (data: string, color = ink, width = outlineWidth) => {
         c.strokeStyle = color; c.lineWidth = width; c.stroke(geometry(data));
     };
     const oval = (cx: number, cy: number, rx: number, ry: number, fill: string, outline = false) => {
         c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill();
-        if (outline) { c.strokeStyle = ink; c.lineWidth = 1.65; c.stroke(); }
+        if (outline) { c.strokeStyle = ink; c.lineWidth = outlineWidth; c.stroke(); }
     };
     c.beginPath(); c.roundRect(0, 0, 40, 40, 8); c.fillStyle = backgrounds[id] ?? '#d5e4d2'; c.fill();
+    const artwork = abilityArtwork(id, evolved);
+    if (artwork) {
+        c.imageSmoothingEnabled = true;
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(artwork, 0, 0, 40, 40);
+        c.restore();
+        return;
+    }
     switch (id) {
         case ID.hiss:
-            shape(evolved ? 'M8 16 Q14 20 8 24 L6 22 Q10 20 6 18 Z' : 'M8 17 Q13 20 8 23 L6 21 Q8 20 6 19 Z', cream);
-            for (let i = 0; i < 3; i++) {
-                const a = 14 + i * 7, top = 14 - i * 4, bottom = 26 + i * 4;
-                shape(`M${a} ${top} Q${a + 9} 20 ${a} ${bottom} L${a - (evolved ? 3 : 2)} ${bottom - 2} Q${a + 3} 20 ${a - (evolved ? 3 : 2)} ${top + 2} Z`, i === 1 ? '#79aa88' : evolved ? '#fff0b1' : cream);
+            // A large three-quarter cat face: pinned ears, narrowed eye, open jaw.
+            shape(evolved
+                ? 'M7 17 L3 10 L12 12 L16 7 L18 11 L25 8 L23 16 Q27 18 27 23 L25 29 L27 33 L20 32 L17 36 L14 33 L7 34 L8 30 L3 27 L6 24 L3 20 Z'
+                : 'M7 17 L3 11 L13 13 Q16 10 20 12 L25 10 L23 17 Q27 20 26 26 Q26 33 18 34 Q7 35 5 28 Q3 22 7 17 Z', '#aaa999');
+            shape('M17 20 Q21 18 25 21 L28 23 L25 26 Q28 29 24 32 Q20 35 15 31 Q12 27 17 20 Z', cream, false);
+            shape('M6 13 L11 15 L8 17 Z', '#d3a39b', false);
+            stroke('M13 18 L19 20', ink, 2.4);
+            oval(18, 21, 1.3, 1.8, ink);
+            shape('M23 20 L27 22 L24 24 Z', ink, false);
+            shape('M21 25 Q24 23 26 25 L27 29 Q24 33 21 30 Z', '#704449');
+            shape('M22 25 L25 25 L23 28 Z M24 31 L26 29 L24 28 Z', cream, false);
+            stroke('M10 25 L14 26 M9 29 L13 28', ink, 1.4);
+            shape(evolved
+                ? 'M29 24 L33 18 L33 23 L37 21 L35 27 L37 31 L32 29 L30 33 L30 28 L28 27 Z'
+                : 'M29 25 L33 22 L32 26 L36 27 L32 29 L30 32 L30 28 L28 27 Z', evolved ? '#f4d783' : cream);
+            if (evolved) {
+                stroke('M29 15 L32 12 M32 35 L35 35', '#8b743d', 2);
             }
             break;
         case ID.aura:
@@ -45,11 +72,15 @@ export function drawAbilityIcon(c: CanvasRenderingContext2D, id: number, x: numb
             shape(evolved ? 'M20 12 Q23 17 27 20 Q23 23 20 28 Q17 23 13 20 Q17 17 20 12 Z' : 'M20 14 Q22 18 25 20 Q22 22 20 26 Q18 22 15 20 Q18 18 20 14 Z', evolved ? '#fff0b8' : cream);
             break;
         case ID.claw:
-            for (let i = 0; i < 3; i++) {
-                c.save(); c.translate(i * 8 - 1, i === 1 ? -2 : 0);
-                shape(evolved ? 'M8 32 Q8 16 20 8 Q14 20 13 29 Q11 32 8 32 Z' : 'M8 32 Q9 17 19 9 Q14 21 13 29 Q11 31 8 32 Z', evolved ? '#fff0ba' : cream);
-                shape('M9 30 Q11 20 16 15 Q12 24 12 29 Z', '#e5b78e', false); c.restore();
-            }
+            // The foreleg sweeps from lower left; three separated cuts carry the motion.
+            shape('M5 35 L4 26 L15 16 Q14 12 17 11 Q20 10 21 13 Q22 8 25 10 Q27 11 26 15 Q30 12 32 15 Q33 18 29 21 L22 28 L15 35 Z', cream);
+            shape('M5 28 L11 23 L18 30 L14 34 L6 34 Z', '#aaa999', false);
+            stroke('M18 17 L21 19 M23 15 L25 17', ink, 1.6);
+            shape('M20 23 Q22 20 25 21 L27 23 Q25 27 22 27 Q19 27 20 23 Z', '#d5a49a', false);
+            shape('M17 8 Q26 4 35 5 Q26 9 22 14 Z', evolved ? '#f4d783' : cream);
+            shape('M23 17 Q30 10 36 11 Q32 15 28 22 Z', evolved ? '#f4d783' : cream);
+            shape('M28 26 Q33 19 36 18 Q36 26 31 31 Z', evolved ? '#f4d783' : cream);
+            if (evolved) stroke('M5 19 Q6 13 11 9 M9 21 Q10 16 13 14', '#8b743d', 1.8);
             break;
         case ID.paw:
             shape(evolved ? 'M13 7 Q19 5 25 7 L26 21 C34 24 34 31 28 33 L13 33 C7 32 6 25 12 22 Z' : 'M14 7 Q19 6 24 7 L25 21 C33 24 33 31 27 33 L13 33 C7 32 7 25 13 22 Z', cream);
@@ -65,13 +96,23 @@ export function drawAbilityIcon(c: CanvasRenderingContext2D, id: number, x: numb
             stroke(evolved ? 'M16 18 Q20 14 24 18 M16 21 L24 21' : 'M16 17 L24 17', cream, 2);
             break;
         case ID.truck:
-            shape('M6 12 Q6 10 9 10 L23 10 Q25 10 25 13 L25 15 L29 15 Q31 15 32 18 L35 24 L35 29 L6 29 Z', evolved ? '#f6e4b4' : cream);
-            shape('M25 16 L29 16 Q30 16 31 19 L34 25 L34 28 L25 28 Z', evolved ? '#579ca9' : '#7cb3c1', false);
-            shape('M27 18 L29 18 L32 23 L27 23 Z', '#e1f6ee', false);
-            stroke('M10 14 L21 14 M10 18 L21 18', '#c6bea1', 1.5);
-            shape('M7 25 L24 25 L24 28 L7 28 Z', '#d6cba9', false);
-            for (const wx of [12, 29]) { oval(wx, 29, 4, 4, ink); oval(wx, 29, 1.7, 1.7, '#d9e5dd'); }
-            if (evolved) stroke('M27 26 L32 26', '#ffdf85', 2);
+            stroke('M4 15 L8 15 M3 21 L7 21 M4 27 L6 27', '#648c91', 2);
+            if (evolved) {
+                shape('M6 10 L6 6 L19 6 L19 9 L24 9 L27 13 L27 17 L6 17 Z', '#e5c779');
+                oval(10, 17, 2.5, 2.5, ink);
+                oval(23, 17, 2.5, 2.5, ink);
+            }
+            // Oversized cab and wheels make the charging truck readable without detail.
+            shape('M9 12 L24 10 L24 28 L8 30 Z', cream);
+            shape('M24 15 L31 14 L36 22 L36 29 L23 31 L23 17 Z', '#7ca7ad');
+            shape('M26 17 L30 17 L33 22 L26 23 Z', '#dce8df');
+            shape('M9 26 L23 24 L23 29 L8 31 Z', '#aaa999', false);
+            stroke('M26 27 L34 26', ink, 2);
+            shape('M32 24 L36 24 L36 27 L32 27 Z', evolved ? '#f4d783' : cream, false);
+            oval(14, 31, 4.6, 4.6, ink);
+            oval(30, 31, 4.6, 4.6, ink);
+            oval(14, 31, 1.9, 1.9, '#dce8df');
+            oval(30, 31, 1.9, 1.9, '#dce8df');
             break;
         case ID.ear:
             shape(evolved ? 'M8 32 Q5 20 10 6 Q12 3 17 8 Q29 15 33 30 Q20 27 8 32 Z' : 'M8 32 Q6 20 11 7 Q12 5 16 8 Q29 17 32 30 Q20 27 8 32 Z', evolved ? '#fff0cc' : '#f4e7d5');
@@ -86,6 +127,24 @@ export function drawAbilityIcon(c: CanvasRenderingContext2D, id: number, x: numb
             oval(14, 22, 1.8, 2.6, ink); oval(26, 22, 1.8, 2.6, ink);
             shape('M20 23 Q26 25 23 29 Q20 32 17 28 Q15 25 20 23 Z', '#edb45c');
             stroke('M18 26 L22 26', '#fff0ba', 1.3);
+            break;
+        case ID.dart:
+            c.save(); c.translate(20, 20); c.rotate(Math.PI / 4); c.scale(.7, .7);
+            drawShuriken(c, evolved);
+            c.restore();
+            if (evolved) stroke('M6 9 L6 13 M4 11 L8 11 M33 27 L33 33 M30 30 L36 30', '#fff7cc', 1.7);
+            break;
+        case ID.tornado:
+            // Loading/error fallback only; the generated PNGs are the primary artwork.
+            shape('M6 10 Q20 3 34 10 Q30 19 25 24 Q23 29 21 34 Q16 31 16 27 Q12 22 6 10 Z', '#e4eeec');
+            stroke('M8 12 Q20 18 32 11 M12 19 Q21 24 28 18 M16 26 Q21 29 24 24', evolved ? '#d8ac4f' : '#8abcc5', 2.5);
+            if (evolved) stroke('M4 19 Q4 25 11 26 M29 29 Q36 24 36 18', '#e9bf5f', 2);
+            break;
+        case ID.banana:
+            shape('M9 8 Q9 28 31 27 Q23 38 11 29 Q3 22 9 8 Z', evolved ? '#ffe878' : '#f6d44f');
+            stroke('M11 17 Q14 29 26 29', '#c09435', 1.5);
+            shape('M7 7 L11 7 L11 12 L8 12 Z', '#89603c');
+            if (evolved) stroke('M23 8 L30 8 M26 13 L35 13 M29 18 L35 18', '#b58635', 2);
             break;
         case ID.bean:
             c.save(); c.translate(evolved ? -1 : 0, 0);

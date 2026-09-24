@@ -1,0 +1,231 @@
+{
+  "tool": "built-in image_gen",
+  "status": "complete_except_user_preserved_dart",
+  "preserved": [
+    "dart",
+    "dart-evolved"
+  ],
+  "jobs": [
+    {
+      "key": "aura",
+      "name": "老吴光环",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One thick lavender circular aura ring surrounding a cream four-point diamond star, simple magical halo."
+    },
+    {
+      "key": "paw",
+      "name": "小白手套",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One chunky white cat foreleg and rounded white paw descending straight down, two subtle sage stripes on foreleg, short cream impact burst underneath. No extended claws; a heavy downward slap."
+    },
+    {
+      "key": "gum",
+      "name": "口香糖",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One plump pink rectangular wrapped chewing-gum candy, cream twisted wrappers on both ends, simple chunky sweet."
+    },
+    {
+      "key": "truck",
+      "name": "大运",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One chunky cream cargo truck with muted teal cab, big dark wheels, forward leaning side three-quarter view, two short speed strokes."
+    },
+    {
+      "key": "ear",
+      "name": "妙脆角",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One detached triangular CAT EAR with warm cream fur rim and dusty pink inner ear, slightly curved and tilted diagonally, simple dark outline. No head, no snack, no face."
+    },
+    {
+      "key": "chicken",
+      "name": "叮咚鸡",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One round white cartoon chicken face, red comb, tiny dark oval eyes, open golden beak with comically loud expression. No cat."
+    },
+    {
+      "key": "bean",
+      "name": "南北绿豆",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: Two plump mung beans placed diagonally, one muted green and one pale yellow-green, each with one simple curved seed seam."
+    },
+    {
+      "key": "honey",
+      "name": "蜂蜜",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One squat amber honey jar with cream lid and cream label bearing one simple honey droplet symbol, chunky clean silhouette."
+    },
+    {
+      "key": "mambo",
+      "name": "曼波",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One large joined pair of cream musical eighth notes, muted lavender inset color, jaunty tilted silhouette. No face or character."
+    },
+    {
+      "key": "banana",
+      "name": "香蕉",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One curved ripe golden-yellow banana with short brown stem and one simple interior contour, diagonally tilted."
+    },
+    {
+      "key": "dart",
+      "name": "飞镖",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. BASE form, restrained effects. Subject: One dark slate four-armed right-angle bent pinwheel throwing dart rotated diagonally, each of four equal arms has one squared 90-degree elbow pointing clockwise, light round center rivet. Preserve a compact fourfold rotational silhouette, not a conventional pointed ninja star. No lettering, no flags, no background."
+    },
+    {
+      "key": "cooldown",
+      "name": "冷却缩减",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One cream round stopwatch with sage-green top button, dark hands and a simple mint quarter-dial wedge. No numbers."
+    },
+    {
+      "key": "recovery",
+      "name": "生命恢复",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One large rounded cream medical plus cross with a small muted dusty pink inset along lower arm. Preserve the simple medical cross subject; no cat, heart, paw or additional object."
+    },
+    {
+      "key": "health",
+      "name": "心心容器",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One plump coral-pink heart, dark outline, very simple full heart silhouette. No container, face, arrows, cross or added objects."
+    },
+    {
+      "key": "attack",
+      "name": "攻击力",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One short broad cream sword pointing diagonally upward right, muted sage handle, simple dark crossguard, one warm beige inset stripe. No character."
+    },
+    {
+      "key": "amount",
+      "name": "子弹数量",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: Three upright chunky cream bullet cartridges in a close fan, center bullet a little higher, muted gold bases. All three clear and separate."
+    },
+    {
+      "key": "move",
+      "name": "速度",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One chunky cream running shoe with a sage sole and cuff, angled toe pointing right, two simple speed strokes behind. No foot or person."
+    },
+    {
+      "key": "xp",
+      "name": "经验加成",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One big plump pale golden five-point star, clean dark outline and one simple warm gold inset shape. No face, text, letters or numbers."
+    },
+    {
+      "key": "pickup",
+      "name": "吸取范围",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One sage-green U-shaped horseshoe magnet with cream tips, one small cream-gold diamond hovering between its tips. Clean chunky shape."
+    },
+    {
+      "key": "duration",
+      "name": "持续时间",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One simple cream hourglass with muted lavender sand, dark olive top and bottom bars, a thin sand stream through middle. No clock or numbers."
+    },
+    {
+      "key": "projectileSpeed",
+      "name": "子弹速度",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One chunky cream pointed projectile flying right, muted dusty blue inset, three bold short speed strokes trailing on left. Preserve projectile silhouette."
+    },
+    {
+      "key": "range",
+      "name": "攻击范围",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One cream circular target with sage center dot, four short bold sage arrows pointing diagonally outward in four directions, clear expansion symbol. No crosshair lines or text."
+    },
+    {
+      "key": "luck",
+      "name": "幸运",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. Passive ability. Preserve this existing subject: One lush sage-green four-leaf clover with four rounded heart-shaped leaves and a short curved stem, a few pale green flat inset shapes. No face, no extra objects."
+    },
+    {
+      "key": "aura-evolved",
+      "name": "老吴光环进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One thick lavender circular aura ring surrounding a cream four-point diamond star, simple magical halo. Evolution: Retain the lavender ring and central diamond star; upgrade to two interlocking thick aura rings with four outward golden energy spikes, a powerful protective field."
+    },
+    {
+      "key": "paw-evolved",
+      "name": "小白手套进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One chunky white cat foreleg and rounded white paw descending straight down, two subtle sage stripes on foreleg, short cream impact burst underneath. No extended claws; a heavy downward slap. Evolution: Keep same white descending foreleg and rounded paw; add two clearly separated smaller repeated paw silhouettes behind it and a wider golden ground-impact burst to show successive heavy slaps."
+    },
+    {
+      "key": "gum-evolved",
+      "name": "口香糖进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One plump pink rectangular wrapped chewing-gum candy, cream twisted wrappers on both ends, simple chunky sweet. Evolution: Keep the pink wrapped gum candy dominant; add two smaller matching candies orbiting on a bold sweeping cream and golden loop, an endless orbit attack."
+    },
+    {
+      "key": "truck-evolved",
+      "name": "大运进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One chunky cream cargo truck with muted teal cab, big dark wheels, forward leaning side three-quarter view, two short speed strokes. Evolution: Keep identical cream cargo truck and teal cab as main subject, two smaller matching trucks staggered behind it to clearly form a charging convoy, strong cream-gold speed streak."
+    },
+    {
+      "key": "ear-evolved",
+      "name": "妙脆角进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One detached triangular CAT EAR with warm cream fur rim and dusty pink inner ear, slightly curved and tilted diagonally, simple dark outline. No head, no snack, no face. Evolution: Keep triangular cream and pink cat ear dominant; add two smaller matching flying ears and bold golden sweeping trajectory, a shower of ear-shaped projectiles."
+    },
+    {
+      "key": "chicken-evolved",
+      "name": "叮咚鸡进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One round white cartoon chicken face, red comb, tiny dark oval eyes, open golden beak with comically loud expression. No cat. Evolution: Retain round white chicken face, red comb and golden beak; make beak wider and expression more forceful, large jagged cream-gold impact burst behind face for explosive full-screen attack."
+    },
+    {
+      "key": "bean-evolved",
+      "name": "南北绿豆进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: Two plump mung beans placed diagonally, one muted green and one pale yellow-green, each with one simple curved seed seam. Evolution: Keep mung beans as subjects; a rapid diagonal stream of five plump green and pale yellow-green beans, prominent front bean and cream-gold speed trails, like a fast bean barrage. No firearm."
+    },
+    {
+      "key": "honey-evolved",
+      "name": "蜂蜜进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One squat amber honey jar with cream lid and cream label bearing one simple honey droplet symbol, chunky clean silhouette. Evolution: Keep same amber honey jar with cream lid and droplet label, tilt it pouring a huge curling golden honey wave around its base; powerful honey sea but still readable jar."
+    },
+    {
+      "key": "mambo-evolved",
+      "name": "曼波进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One large joined pair of cream musical eighth notes, muted lavender inset color, jaunty tilted silhouette. No face or character. Evolution: Keep joined pair of musical eighth notes dominant; add two smaller notes and wide lavender and cream-gold sonic ribbons flaring outward, powerful music wave."
+    },
+    {
+      "key": "banana-evolved",
+      "name": "香蕉进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One curved ripe golden-yellow banana with short brown stem and one simple interior contour, diagonally tilted. Evolution: Keep a prominent curved yellow banana with brown stem; two smaller matching bananas spiral behind on a bold golden circular swoosh, banana storm."
+    },
+    {
+      "key": "dart-evolved",
+      "name": "飞镖进化",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED powerful form. Retain recognizable base subject and palette, enrich with restrained golden accents and much stronger action/quantity, not just recoloring. Base subject: One dark slate four-armed right-angle bent pinwheel throwing dart rotated diagonally, each of four equal arms has one squared 90-degree elbow pointing clockwise, light round center rivet. Preserve a compact fourfold rotational silhouette, not a conventional pointed ninja star. No lettering, no flags, no background. Evolution: Retain same four-armed right-angle bent pinwheel throwing dart and central rivet; golden body with cream center, bold circular spinning trail and two small four-point sparks, visibly stronger faster returning dart."
+    },
+    {
+      "key": "hiss-evolved",
+      "name": "哈气永动机",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED CAT HISS. Small furious gray-beige cream cat head on left (35% of composition), pinned ears, open fanged burgundy mouth. Huge forceful fan-shaped cream and sage breath blast (65%) emerging directly from mouth to right, two layered jagged golden shock fronts and bold airflow streaks indicate continuous high-power hissing. Keep head secondary and generic, no character markings. Stronger than basic single fan blast, not WiFi arcs, not fire."
+    },
+    {
+      "key": "claw-evolved",
+      "name": "超级基米挠",
+      "prompt": "Create ONE isolated square ability icon for a cartoon cat survivor game. Match a cohesive flat cartoon mini-illustration set: bold dark olive-charcoal outlines (#30382f), chunky rounded shapes, clean strong silhouette, muted earthy pastel palette, cream highlights expressed only as solid shapes. Uniform solid fills, NO gradients, shading, texture, gloss, 3D or realistic details. Readable at 30 pixels. Artwork occupies 85 percent of square, fully contained with even margins. Genuinely TRANSPARENT alpha background, PNG preferred; no painted checkerboard, solid background, tile or frame. No text, labels, watermark. Do not add cat heads or characters unless explicitly required by subject. One icon only, not a sheet. EVOLVED CAT CLAW SWIPE. Same chunky gray-beige foreleg and cream paw with three extended curved claws sweeping from lower left to upper right. Two successive banks of three broad curving cream slash trails with gold and muted peach interiors, large front slash bank and a smaller trailing bank, visibly rapid double swipe. Paw is 35% and powerful slashes 65% of composition. No head, no full character, no gore."
+    }
+  ],
+  "sources": {
+    "gum": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-4c191550-62b5-42d1-99bb-31eea9a12d56.png",
+    "aura": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-fdbe2e3c-77fa-4ef1-9fe8-1aad10170951.png",
+    "paw": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-cccf092e-a7fb-43e6-b363-7826746a15e2.png",
+    "truck": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-772c2754-e96f-4748-86f2-129f4e1f7887.png",
+    "chicken": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-faece137-86f8-49c4-9fc9-cde750016244.png",
+    "ear": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-7ffb8bac-ce00-4e6c-9b60-39e05706ce77.png",
+    "mambo": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-4137b799-7fc4-4878-ae5b-45397198d463.png",
+    "honey": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-7fde9231-3a59-4383-a725-0e6fcd080b76.png",
+    "bean": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-1924e3ce-7684-4ab1-a2a8-ed0afc7dd2e3.png",
+    "cooldown": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-1066ccab-f062-43dc-8eb5-9b043ccdc600.png",
+    "banana": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-abbfb351-d644-4c71-82c5-93a6a9a17029.png",
+    "dart": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-09eb8145-1f83-49a3-ba36-9640434935e0.png",
+    "hiss": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-468e532d-1668-4530-8573-de70cd31abdb.png",
+    "claw": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-b93284c0-78ff-4533-afb9-bf002d8f3ebb.png",
+    "revive": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-ab823bed-1f4d-4a45-b78e-bcf034c1d81a.png",
+    "health": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-195f5fe0-b845-4704-afe2-62faa9071361.png",
+    "recovery": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-648bfad7-308e-4efb-9efc-85cc786f9bc7.png",
+    "attack": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-04abd7c8-206b-4aee-a103-35fd23f86c5c.png",
+    "amount": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-2aadf14e-cdc1-43a0-a4cb-c1547ffc89a6.png",
+    "xp": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-d5d10feb-5166-4b22-a2c2-2504d8d598a1.png",
+    "move": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-e7c082f9-ecba-4023-91e1-2d48b4749bd7.png",
+    "pickup": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-91dfd531-9c29-44d6-8c19-084dee76f822.png",
+    "duration": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-08b5c7c0-9687-4158-93ad-6ab200e58918.png",
+    "projectileSpeed": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-074238c0-16b4-4c82-a51b-335e39047787.png",
+    "range": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-1a3a2322-9511-47b5-a9d2-31dad3d7b006.png",
+    "luck": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-db001450-70ac-46d2-a8ce-da215a709d83.png",
+    "aura-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-3d7835e3-01ff-43d2-bdd3-5c6563d4f295.png",
+    "truck-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-c9294300-c88a-4692-aecb-2d8965771a6a.png",
+    "gum-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-e223349a-1c99-4ede-9466-efa5144d3946.png",
+    "paw-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-a45a4416-7523-4b53-ba8b-abea587532f7.png",
+    "honey-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-4f18a6af-cf1b-47e7-8a0c-db71f68aac7e.png",
+    "bean-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-8efbba97-d643-439d-84cf-a6e4171a7f16.png",
+    "ear-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-4c983ccf-78de-4610-b252-c5cb52386cb4.png",
+    "chicken-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-98a8fde6-e4da-4b40-8e39-587c24eba0c8.png",
+    "mambo-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-b6451aac-a6c0-47b7-9dc9-7aec9e162254.png",
+    "banana-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-71aa585d-87a2-4cd3-a0f0-ddc1d4629766.png",
+    "claw-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-313da24a-dca2-4337-97c5-a5ba8568b34c.png",
+    "hiss-evolved": "/Users/huxiaoyu/.codex/generated_images/01a0cc02-d9cc-7bc3-998a-af611769172d/exec-4bfe827a-7348-4ec3-9388-a178df35b53c.png"
+  },
+  "remaining": []
+}
