@@ -4,8 +4,6 @@ import { W, H, SAFE, ANCHOR, ITEMS, ID, ELITE_HISS } from './config';
 import { characterSprite, spinosaurusSprite } from './sprites';
 import { drawAbilityIcon } from './icons';
 import { createReferenceBackground } from './reference-background';
-import { cameraCutouts, cameraRingStyle } from './camera-layout';
-import type { CameraCutout } from './camera-layout';
 import { screenView } from './screen-layout';
 export type Button = {
     x: number;
@@ -561,8 +559,6 @@ export class Renderer {
             c.restore();
         }
         if (this.chestLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.chestLife * 5); this.text('宝箱开启！', 588, 145 - (1 - this.chestLife / .6) * 10, 19, '#ffe5a0', 'center'); c.restore(); }
-        // Physical camera cutouts stay blank and fixed above every canvas effect.
-        this.lenses();
     }
     private auraVisual(x: number, y: number, radius: number, evolved: boolean, icon = false) {
         const c = this.c;
@@ -797,8 +793,6 @@ export class Renderer {
     }
     time(t: number) { return `${Math.floor(t / 60).toString().padStart(2, '0')}:${Math.floor(t % 60).toString().padStart(2, '0')}`; }
     hud(g: Game) {
-        this.cameraRing(cameraCutouts[0], this.xp, '#bed984');
-        this.cameraRing(cameraCutouts[1], this.hp, this.hp <= .25 ? '#f07868' : '#e7a394');
         this.text(this.time(g.time), SAFE + 16, 27, 27, '#303a2d', 'left', 800);
         this.text('击败 ' + g.kills, 588, 27, 15, '#39442f', 'center');
         this.button(769, 12, 48, 29, '', 'mute');
@@ -843,27 +837,5 @@ export class Renderer {
             this.c.restore();
             this.buttons.push({ x, y: 180, w: width, h: 212, action: 'pick:' + id });
         });
-    }
-    private cameraRing(camera: CameraCutout, progress: number, color: string) {
-        const c = this.c, start = -Math.PI / 2;
-        const { cutoutRadius, radius, width } = cameraRingStyle;
-        c.save();
-        c.translate(camera.x, camera.y);
-        c.scale(camera.rx / cutoutRadius, camera.ry / cutoutRadius);
-        c.lineWidth = width;
-        c.lineCap = 'round';
-        c.beginPath(); c.arc(0, 0, radius, 0, Math.PI * 2);
-        c.strokeStyle = '#343d30'; c.stroke();
-        const value = Math.max(0, Math.min(1, progress));
-        if (value > .001) {
-            c.beginPath(); c.arc(0, 0, radius, start, start + Math.PI * 2 * value);
-            c.strokeStyle = color; c.stroke();
-        }
-        c.restore();
-    }
-    lenses() {
-        for (const camera of cameraCutouts) {
-            this.ellipse(camera.x, camera.y, camera.rx, camera.ry, '#111510');
-        }
     }
 }
