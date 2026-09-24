@@ -605,7 +605,6 @@ export class Renderer {
             if (this.chestLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.chestLife * 5); this.text('宝箱开启！', 588, 145 - (1 - this.chestLife / .6) * 10, 19, '#ffe5a0', 'center'); c.restore(); }
         });
         if (g.mode === 'paused') this.hud(g);
-        if (g.mode === 'choice') this.abilityBar(g);
         this.experienceBar();
     }
     private auraVisual(x: number, y: number, radius: number, evolved: boolean, icon = false) {
@@ -848,20 +847,9 @@ export class Renderer {
         }
     }
     time(t: number) { return `${Math.floor(t / 60).toString().padStart(2, '0')}:${Math.floor(t % 60).toString().padStart(2, '0')}`; }
-    private abilityBar(g: Game) {
-        const width = 238, x = 16, y = 19;
-        this.box(x, y, width, 44, '#202a20', 8, '#566147');
-        for (let slot = 0; slot < 5; slot++) {
-            const left = x + 8 + slot * 46, id = g.weapons[slot];
-            if (id === undefined) { this.box(left, y + 7, 30, 30, '#35432f', 6); continue; }
-            this.icon(id, left, y + 7, 30, g.evolved[id]);
-            this.text(g.evolved[id] ? '★' : String(g.levels[id]), left + 36, y + 30, 10, '#e9ead7', 'center');
-        }
-    }
     hud(g: Game) {
         this.text(this.time(g.time), W / 2, 35, 27, '#303a2d', 'center', 800);
         this.text('击败 ' + g.kills, W / 2, 63, 15, '#39442f', 'center');
-        this.abilityBar(g);
         const settingsX = W - 58;
         this.button(settingsX, 20, 51, 29, '', 'settings');
         const c = this.c;
