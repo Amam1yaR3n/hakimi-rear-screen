@@ -1,5 +1,6 @@
 export class Input {
     keys = new Set<string>();
+    joystick: { id: number; x: number; y: number; dx: number; dy: number; radius: number } | undefined;
     raw = { x: 0, y: 0 };
     base = { x: 0, y: 0 };
     vector = { x: 0, y: 0 };
@@ -12,7 +13,7 @@ export class Input {
         window.addEventListener('keydown', e => { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key))
             e.preventDefault(); this.keys.add(e.key.toLowerCase()); });
         window.addEventListener('keyup', e => this.keys.delete(e.key.toLowerCase()));
-        window.addEventListener('blur', () => this.keys.clear());
+        window.addEventListener('blur', () => this.reset());
         window.addEventListener('deviceorientation', e => { if (e.beta === null || e.gamma === null)
             return; const angle = (screen.orientation?.angle ?? 0) * Math.PI / 180; this.raw = { x: e.gamma * Math.cos(angle) + e.beta * Math.sin(angle), y: e.beta * Math.cos(angle) - e.gamma * Math.sin(angle) }; this.received = true; if (this.pendingCalibration)
             this.calibrate(); });
@@ -44,12 +45,35 @@ export class Input {
         return true;
     }
     calibrate() { this.base = { ...this.raw }; this.vector = { x: 0, y: 0 }; this.pendingCalibration = !this.received; }
+    reset(preserveKeys = false) {
+        // Upgrade menus clear pointer motion while keydown/keyup keep tracking held keys.
+        if (!preserveKeys) this.keys.clear();
+        this.joystick = undefined;
+        this.vector = { x: 0, y: 0 };
+    }
+    begin(id: number, x: number, y: number, radius: number) {
+        if (this.joystick) return;
+        this.joystick = { id, x, y, dx: 0, dy: 0, radius };
+    }
+    move(id: number, x: number, y: number) {
+        const stick = this.joystick;
+        if (!stick || stick.id !== id) return;
+        const dx = x - stick.x, dy = y - stick.y, length = Math.hypot(dx, dy);
+        const scale = length > stick.radius ? stick.radius / length : 1;
+        stick.dx = dx * scale; stick.dy = dy * scale;
+    }
+    end(id: number) { if (this.joystick?.id === id) this.reset(); }
     read(dt: number) {
         let x = 0, y = 0;
         if (this.active && this.received) {
             const dead = (v: number) => Math.abs(v) < 2 ? 0 : Math.sign(v) * Math.min(1, (Math.abs(v) - 2) / 16);
             x = dead(this.raw.x - this.base.x);
             y = dead(this.raw.y - this.base.y);
+        }
+        if (this.joystick) {
+            x = this.joystick.dx / this.joystick.radius;
+            y = this.joystick.dy / this.joystick.radius;
+            if (Math.hypot(x, y) < .08) x = y = 0;
         }
         if (this.keys.size) {
             x = Number(this.keys.has('d') || this.keys.has('arrowright')) - Number(this.keys.has('a') || this.keys.has('arrowleft'));

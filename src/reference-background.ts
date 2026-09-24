@@ -2,10 +2,10 @@ import { W, H } from './config';
 
 // Canvas artwork ported from 哈基米无双(1).html; no device frame or HUD.
 export function createReferenceBackground(ctx: CanvasRenderingContext2D) {
-    const TAU = Math.PI * 2, DP = W / 364;
+    const TAU = Math.PI * 2, DP = 904 / 364;
     let clock = 0;
     const motes = Array.from({ length: 75 }, () => ({
-        x: Math.random() * W, y: Math.random() * H, r: 2 + Math.random() * 7,
+        x: Math.random(), y: Math.random(), r: 2 + Math.random() * 7,
         v: .006 + Math.random() * .015, p: Math.random() * TAU,
     }));
     function bushGradient() {
@@ -133,7 +133,7 @@ export function createReferenceBackground(ctx: CanvasRenderingContext2D) {
             ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
             for (const m of motes) {
                 ctx.globalAlpha = .08 + .07 * Math.sin(clock * .002 + m.p);
-                E((m.x + clock * m.v) % W, m.y + Math.sin(clock * .001 + m.p) * 9, m.r, m.r, '#58a95d');
+                E((m.x * W + clock * m.v) % W, m.y * H + Math.sin(clock * .001 + m.p) * 9, m.r, m.r, '#58a95d');
             }
             ctx.restore();
         },

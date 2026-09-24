@@ -16,7 +16,53 @@ export class Renderer {
     hover = '';
     private detailsScroll = 0;
     private detailsMaxScroll = 0;
-    readonly detailsViewport = { x: 326, y: 132, w: 520, h: 364 };
+    private readonly detailsLocalViewport = { x: 326, y: 132, w: 520, h: 364 };
+    private get modalScale() { return Math.min(1, W * .84 / 600, H * .82 / 470); }
+    get detailsViewport() {
+        const s = this.modalScale, v = this.detailsLocalViewport;
+        return { x: W / 2 + (v.x - 588) * s, y: H / 2 + (v.y - 286) * s, w: v.w * s, h: v.h * s };
+    }
+    private uiOffset = { x: 0, y: 0 };
+    private uiScale = 1;
+    private centeredUI(draw: () => void) {
+        this.uiScale = this.modalScale;
+        this.uiOffset = { x: W / 2 - 588 * this.uiScale, y: H / 2 - 286 * this.uiScale };
+        this.c.save();
+        this.c.translate(this.uiOffset.x, this.uiOffset.y); this.c.scale(this.uiScale, this.uiScale);
+        try { draw(); }
+        finally { this.c.restore(); this.uiOffset = { x: 0, y: 0 }; this.uiScale = 1; }
+    }
+    volume = 1;
+    get volumeTrack() {
+        const s = this.modalScale;
+        return { x: W / 2 - 180 * s, y: H / 2 + 4 * s, w: 360 * s, h: 44 * s };
+    }
+    private settingsPanel() {
+        this.backdrop();
+        this.box(316, 126, 545, 332, '#202a20', 18, '#566147');
+        this.text('设置', 342, 165, 28, '#e9ead7', 'left', 800);
+        this.closeButton(785, 143, 'settings:close');
+        this.text(this.volume === 0 ? '静音' : Math.round(this.volume * 100) + '%', 588, 266, 22, '#e9ead7', 'center');
+        this.box(408, 307, 360, 10, '#35432f', 5);
+        if (this.volume > 0) this.box(408, 307, 360 * this.volume, 10, '#c1de7a', 5);
+        this.ellipse(408 + 360 * this.volume, 312, 13, 13, '#c1de7a', '#566147', 2);
+        this.poly([[365,306],[372,306],[380,299],[380,325],[372,318],[365,318]], '#dedfcd', '');
+        const c = this.c;
+        c.save(); c.strokeStyle = '#dedfcd'; c.lineWidth = 2;
+        if (this.volume === 0) {
+            this.line(385,307,393,317,'#dedfcd'); this.line(393,307,385,317,'#dedfcd');
+        } else for (const r of [7,12]) { c.beginPath(); c.arc(380,312,r,-.8,.8); c.stroke(); }
+        c.restore();
+        this.button(446, 393, 284, 42, '能力与被动', 'settings:details', true);
+    }
+    private closeButton(x: number, y: number, action: string) {
+        this.button(x, y, 52, 40, '×', action, true);
+    }
+    drawJoystick(stick: { x: number; y: number; dx: number; dy: number; radius: number } | undefined) {
+        if (!stick) return;
+        this.ellipse(stick.x, stick.y, stick.radius, stick.radius, '#202a2066', '#e9ead788', 2);
+        this.ellipse(stick.x + stick.dx, stick.y + stick.dy, stick.radius * .4, stick.radius * .4, '#c1de7acc', '#e9ead7', 2);
+    }
     pressed = '';
     private clock = 0;
     private modeAge = 0;
@@ -221,7 +267,7 @@ export class Renderer {
         }
         c.restore();
     }
-    button(x: number, y: number, w: number, h: number, label: string, action: string, primary = false) { const hovered = this.hover === action; const c = this.c; c.save(); if (this.pressed === action) { c.translate(x + w / 2, y + h / 2); c.scale(.96, .96); c.translate(-x - w / 2, -y - h / 2); } this.box(x, y, w, h, primary ? (hovered ? '#d5ef94' : '#c1de7a') : (hovered ? '#424b3d' : '#2b332c'), 8, primary ? '' : '#515c49'); this.text(label, x + w / 2, y + h / 2, 14, primary ? '#20271b' : '#dedfcd', 'center', 700); c.restore(); this.buttons.push({ x, y, w, h, action }); }
+    button(x: number, y: number, w: number, h: number, label: string, action: string, primary = false) { const hovered = this.hover === action; const c = this.c; c.save(); if (this.pressed === action) { c.translate(x + w / 2, y + h / 2); c.scale(.96, .96); c.translate(-x - w / 2, -y - h / 2); } this.box(x, y, w, h, primary ? (hovered ? '#d5ef94' : '#c1de7a') : (hovered ? '#424b3d' : '#2b332c'), 8, primary ? '' : '#515c49'); this.text(label, x + w / 2, y + h / 2, 14, primary ? '#20271b' : '#dedfcd', 'center', 700); c.restore(); this.buttons.push({ x: x * this.uiScale + this.uiOffset.x, y: y * this.uiScale + this.uiOffset.y, w: w * this.uiScale, h: h * this.uiScale, action }); }
     icon(id: number, x: number, y: number, size = 29, evolved = false) {
         drawAbilityIcon(this.c, id, x, y, size, evolved);
     }
@@ -522,40 +568,45 @@ export class Renderer {
             c.font = '800 17px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
             c.strokeStyle = '#334124'; c.lineWidth = 3;
             c.strokeText(String(n.value), sx(n.x), sy(n.y) - 16);
-            c.fillStyle = '#fff5cb'; c.fillText(String(n.value), sx(n.x), sy(n.y) - 16); c.restore();
+            c.fillStyle = n.value >= 100 ? '#ff6868' : n.value >= 50 ? '#ffb347' : '#fff5cb'; c.fillText(String(n.value), sx(n.x), sy(n.y) - 16); c.restore();
         }
         for (const p of this.particles) {
             c.save(); c.globalAlpha = p.life / p.max;
             this.ellipse(sx(p.x), sy(p.y), p.size, p.size, p.color); c.restore();
         }
+        this.healthBar();
         c.restore();
-        if (this.noticeLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.noticeLife * 3); this.box(493, 119, 190, 32, '#303b2de8', 10); this.text(this.notice, 588, 135, 16, '#ffe3a1', 'center'); c.restore(); }
+        if (this.noticeLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.noticeLife * 3); this.box(W / 2 - 95, 70, 190, 32, '#303b2de8', 10); this.text(this.notice, W / 2, 86, 16, '#ffe3a1', 'center'); c.restore(); }
         if (g.bombFlash > 0) { c.fillStyle = `rgba(255,232,163,${g.bombFlash * .55})`; c.fillRect(0, 0, W, H); }
         this.chickenOverlay(g);
         this.chestArrows(g, ox, oy);
         this.hud(g);
         if (g.mode !== 'playing' && g.mode !== 'ready') this.buttons = [];
-        if (g.mode === 'chest') this.chestPanel(g);
-        if (g.mode === 'details') this.detailsPanel(g);
-        if (g.mode === 'choice')
-            this.choices(g);
-        else if (g.mode === 'paused')
-            this.panel('稍息，基米。', '', () => { this.button(426, 290, 320, 46, '继续生存', 'resume', true); this.button(426, 350, 320, 40, '重新校准', 'calibrate'); this.button(426, 404, 320, 34, '能力与被动', 'details'); });
-        else if (g.mode === 'evolution')
-            this.panel('进 化 完 成', ITEMS[g.lastEvolution].name + '  →  ' + ITEMS[g.lastEvolution].evo, () => { this.icon(g.lastEvolution, 560, 255, 54, true); this.text('现在，轮到它们害怕了。', 588, 333, 16, '#c3c9ab', 'center'); this.button(446, 379, 284, 45, '继续生存', 'resume', true); });
-        else if (g.mode === 'over')
-            this.panel(g.won ? '十分钟，猫还在。' : '这次先活到这里。', g.won ? '生存成功 / SURVIVED' : '挑战结束 / GAME OVER', () => { c.save(); c.globalAlpha = this.entrance(.12); this.text(`${this.time(g.time)}   ·   击败 ${g.kills}   ·   Lv.${g.level}`, 588, 282, 22, '#d3e49e', 'center'); this.text('最佳生存  ' + this.time(Math.max(this.best, g.time)), 588, 324, 13, '#a7b09a', 'center'); c.restore(); c.save(); c.globalAlpha = this.entrance(.24); this.button(446, 369, 284, 46, '再来一局', 'start', true); c.restore(); });
-        if (g.mode === 'evolution' && this.modeAge < .7) {
-            c.save(); c.globalAlpha = (1 - this.modeAge / .7) * .8;
-            for (let i = 0; i < 12; i++) {
-                const a = i * Math.PI / 6, r = 35 + this.modeAge * 145;
-                this.line(588 + Math.cos(a) * r, 282 + Math.sin(a) * r, 588 + Math.cos(a) * (r + 12), 282 + Math.sin(a) * (r + 12), '#ffe5a0', 3);
+        this.centeredUI(() => {
+            if (g.mode === 'settings') this.settingsPanel();
+            if (g.mode === 'chest') this.chestPanel(g);
+            if (g.mode === 'details') this.detailsPanel(g);
+            if (g.mode === 'choice')
+                this.choices(g);
+            else if (g.mode === 'paused')
+                this.panel('稍息，基米。', '', () => { this.button(426, 290, 320, 46, '继续生存', 'resume', true); this.button(426, 348, 320, 46, '能力与被动', 'details', true); });
+            else if (g.mode === 'evolution')
+                this.panel('进 化 完 成', ITEMS[g.lastEvolution].name + '  →  ' + ITEMS[g.lastEvolution].evo, () => { this.icon(g.lastEvolution, 560, 255, 54, true); this.text('现在，轮到它们害怕了。', 588, 333, 16, '#aeba98', 'center'); this.button(446, 379, 284, 45, '继续生存', 'resume', true); });
+            else if (g.mode === 'over')
+                this.panel(g.won ? '十分钟，猫还在。' : '这次先活到这里。', g.won ? '生存成功 / SURVIVED' : '挑战结束 / GAME OVER', () => { c.save(); c.globalAlpha = this.entrance(.12); this.text(`${this.time(g.time)}   ·   击败 ${g.kills}   ·   Lv.${g.level}`, 588, 282, 22, '#e9ead7', 'center'); this.text('最佳生存  ' + this.time(Math.max(this.best, g.time)), 588, 324, 13, '#aeba98', 'center'); c.restore(); c.save(); c.globalAlpha = this.entrance(.24); this.button(446, 369, 284, 46, '再来一局', 'start', true); c.restore(); });
+            if (g.mode === 'evolution' && this.modeAge < .7) {
+                c.save(); c.globalAlpha = (1 - this.modeAge / .7) * .8;
+                for (let i = 0; i < 12; i++) {
+                    const a = i * Math.PI / 6, r = 35 + this.modeAge * 145;
+                    this.line(588 + Math.cos(a) * r, 282 + Math.sin(a) * r, 588 + Math.cos(a) * (r + 12), 282 + Math.sin(a) * (r + 12), '#ffe5a0', 3);
+                }
+                c.restore();
             }
-            c.restore();
-        }
-        if (this.chestLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.chestLife * 5); this.text('宝箱开启！', 588, 145 - (1 - this.chestLife / .6) * 10, 19, '#ffe5a0', 'center'); c.restore(); }
-        // Physical camera cutouts stay blank and fixed above every canvas effect.
-        this.lenses();
+            if (this.chestLife > 0) { c.save(); c.globalAlpha = Math.min(1, this.chestLife * 5); this.text('宝箱开启！', 588, 145 - (1 - this.chestLife / .6) * 10, 19, '#ffe5a0', 'center'); c.restore(); }
+        });
+        if (g.mode === 'paused') this.hud(g);
+        if (g.mode === 'choice') this.abilityBar(g);
+        this.experienceBar();
     }
     private auraVisual(x: number, y: number, radius: number, evolved: boolean, icon = false) {
         const c = this.c;
@@ -682,10 +733,10 @@ export class Renderer {
         for (const d of g.drops) {
             if (!d.chest) continue;
             const x = d.x + ox, y = d.y + oy;
-            if (x >= SAFE + 14 && x <= W - 14 && y >= 14 && y <= H - 14) continue;
+            if (x >= 14 && x <= W - 14 && y >= 14 && y <= H - 14) continue;
             const dx = x - ANCHOR.x, dy = y - ANCHOR.y;
-            const t = Math.min(dx < 0 ? (SAFE + 24 - ANCHOR.x) / dx : dx > 0 ? (W - 24 - ANCHOR.x) / dx : Infinity,
-                dy < 0 ? (120 - ANCHOR.y) / dy : dy > 0 ? (H - 26 - ANCHOR.y) / dy : Infinity);
+            const t = Math.min(dx < 0 ? (24 - ANCHOR.x) / dx : dx > 0 ? (W - 24 - ANCHOR.x) / dx : Infinity,
+                dy < 0 ? (70 - ANCHOR.y) / dy : dy > 0 ? (H - 26 - ANCHOR.y) / dy : Infinity);
             const px = ANCHOR.x + dx * t, py = ANCHOR.y + dy * t;
             const c = this.c; c.save(); c.translate(px, py); c.rotate(Math.atan2(dy, dx));
             this.poly([[12,0],[-6,-8],[-3,0],[-6,8]], '#ffe59b', '#54412c'); c.restore();
@@ -698,7 +749,7 @@ export class Renderer {
         const c = this.c, count = g.chestRewards.length, age = g.chestAge, done = age >= g.chestDuration;
         const color = count === 5 ? '#ffe8a0' : count === 3 ? '#d4c5ff' : '#d6e9b2';
         this.box(298, 111, 582, 370, '#202a20', 18, color);
-        this.text(count === 5 ? '金光满箱' : count === 3 ? '惊喜三连' : '宝箱开启', 588, 151, 27, color, 'center', 800);
+        this.text(count === 5 ? '金光满箱' : count === 3 ? '惊喜三连' : '宝箱开启', 588, 151, 27, '#e9ead7', 'center', 800);
         const open = Math.min(1, Math.max(0, (age - .3) * 2));
         c.save(); c.beginPath(); c.rect(305,178,568,120); c.clip();
         if (count > 1) for (let i = 0; i < (count === 5 ? 20 : 8); i++) {
@@ -719,28 +770,28 @@ export class Renderer {
         const width = count === 5 ? 100 : count === 3 ? 156 : 240, gap = 10, start = 588 - (count*width+(count-1)*gap)/2;
         g.chestRewards.forEach((r,i) => {
             const visible = done || age >= .7+i*(count===5?.65:.55), x=start+i*(width+gap);
-            this.box(x,300,width,112,'#303d30',9,visible ? color : '#4d5945');
-            if (!visible) { this.text('✦',x+width/2,352,24,'#65715b','center'); return; }
+            this.box(x,300,width,112,'#2c3829',9,visible ? color : '#566147');
+            if (!visible) { this.text('✦',x+width/2,352,24,'#aeba98','center'); return; }
             this.icon(r.id,x+width/2-18,310,36,r.kind==='evolution' || g.evolved[r.id]);
-            this.text(r.kind==='heal'?'生命恢复':r.kind==='evolution'?ITEMS[r.id].evo!:ITEMS[r.id].name,x+width/2,365,count===5?12:15,'#f5f0df','center');
+            this.text(r.kind==='heal'?'生命恢复':r.kind==='evolution'?ITEMS[r.id].evo!:ITEMS[r.id].name,x+width/2,365,count===5?12:15,'#e9ead7','center');
             this.text(r.kind==='heal'?'+30 生命':r.kind==='evolution'?'进化完成':`Lv.${r.level-1} → ${r.level}`,x+width/2,391,12,color,'center');
         });
         this.buttons = [{ x: 0, y: 0, w: W, h: H, action: 'chest' }];
     }
     resetDetails() { this.detailsScroll = 0; this.detailsMaxScroll = 0; this.hover = this.pressed = ''; }
     scrollDetails(delta: number) {
-        this.detailsScroll = Math.max(0, Math.min(this.detailsMaxScroll, this.detailsScroll + delta));
+        this.detailsScroll = Math.max(0, Math.min(this.detailsMaxScroll, this.detailsScroll + delta / this.modalScale));
     }
     detailsContains(x: number, y: number) {
         const v = this.detailsViewport;
         return x >= v.x && x <= v.x + v.w && y >= v.y && y <= v.y + v.h;
     }
     private detailsPanel(g: Game) {
-        const c = this.c, v = this.detailsViewport;
+        const c = this.c, v = this.detailsLocalViewport;
         this.backdrop();
         this.box(306, 61, 560, 457, '#202a20', 16, '#566147');
         this.text('能力与被动', 330, 96, 23, '#e9ead7', 'left', 800);
-        this.button(706, 79, 134, 36, '关闭 · 继续', 'resume', true);
+        this.closeButton(788, 79, 'details:close');
         this.line(326, 122, 846, 122, '#465440', 1);
         // Measure with the same font used to draw, so long descriptions never overflow.
         const wrap = (value: string, width: number, size: number) => {
@@ -756,8 +807,8 @@ export class Renderer {
         };
         type Entry = { id: number; title: string[]; effect: string[]; recipe: string[]; height: number };
         const groups = [
-            { label: '能力 · 最多四种', empty: '尚未获得能力', ids: g.weapons },
-            { label: '被动 · 数量不限', empty: '尚未获得被动', ids: g.passives },
+            { label: '能力', empty: '尚未获得能力', ids: g.weapons },
+            { label: '被动', empty: '尚未获得被动', ids: g.passives },
         ].map(group => ({ ...group, rows: group.ids.map(id => {
             const item = ITEMS[id];
             const title = wrap(`${g.evolved[id] ? item.evo : item.name} · ${item.maxLevel ? `${g.levels[id]}/${item.maxLevel} 级` : '不可升级'}`, 416, 16);
@@ -773,18 +824,18 @@ export class Renderer {
         c.save(); c.beginPath(); c.rect(v.x, v.y, v.w, v.h); c.clip();
         let y = v.y - this.detailsScroll;
         for (const group of groups) {
-            this.text(group.label, v.x + 4, y + 18, 14, '#c1de7a');
+            this.text(group.label, v.x + 4, y + 18, 14, '#9bad86');
             y += 38;
-            if (!group.rows.length) { this.text(group.empty, v.x + 14, y + 14, 13, '#aebc9c'); y += 42; }
+            if (!group.rows.length) { this.text(group.empty, v.x + 14, y + 14, 13, '#aeba98'); y += 42; }
             for (const row of group.rows) {
                 if (y + row.height >= v.y && y <= v.y + v.h) {
                     this.box(v.x, y, 502, row.height, '#2c3829', 9);
                     this.icon(row.id, v.x + 14, y + 12, 36, g.evolved[row.id]);
-                    row.title.forEach((line, index) => this.text(line, v.x + 62, y + 23 + index * 22, 16, '#f1efdc'));
+                    row.title.forEach((line, index) => this.text(line, v.x + 62, y + 23 + index * 22, 16, '#e9ead7'));
                     let lineY = y + 12 + Math.max(36, row.title.length * 22) + 18;
                     for (const line of row.effect) { this.text(line, v.x + 14, lineY, 13, '#d3dbc4'); lineY += 20; }
                     if (row.recipe.length) lineY += 8;
-                    for (const line of row.recipe) { this.text(line, v.x + 14, lineY, 12, '#aebc9c'); lineY += 18; }
+                    for (const line of row.recipe) { this.text(line, v.x + 14, lineY, 12, '#aeba98'); lineY += 18; }
                 }
                 y += row.height + 10;
             }
@@ -797,69 +848,60 @@ export class Renderer {
         }
     }
     time(t: number) { return `${Math.floor(t / 60).toString().padStart(2, '0')}:${Math.floor(t % 60).toString().padStart(2, '0')}`; }
-    hud(g: Game) {
-        this.cameraRing(143, this.xp, '#bed984');
-        this.cameraRing(429, this.hp, this.hp <= .25 ? '#f07868' : '#e7a394');
-        this.text(this.time(g.time), SAFE + 16, 27, 27, '#303a2d', 'left', 800);
-        this.text('击败 ' + g.kills, 588, 27, 15, '#39442f', 'center');
-        this.button(769, 12, 48, 29, '', 'mute');
-        this.button(825, 12, 51, 29, '', 'pause');
-        const ink = '#eee9d8', c = this.c;
-        this.poly([[780,23],[785,23],[791,18],[791,35],[785,30],[780,30]], ink, '');
-        if (this.muted) {
-            this.line(798,23,805,30,ink,2); this.line(805,23,798,30,ink,2);
-        } else {
-            c.save(); c.strokeStyle = ink; c.lineWidth = 1.8;
-            for (const r of [6,10]) { c.beginPath(); c.arc(791,26.5,r,-.8,.8); c.stroke(); }
-            c.restore();
+    private abilityBar(g: Game) {
+        const width = 238, x = 16, y = 19;
+        this.box(x, y, width, 44, '#202a20', 8, '#566147');
+        for (let slot = 0; slot < 5; slot++) {
+            const left = x + 8 + slot * 46, id = g.weapons[slot];
+            if (id === undefined) { this.box(left, y + 7, 30, 30, '#35432f', 6); continue; }
+            this.icon(id, left, y + 7, 30, g.evolved[id]);
+            this.text(g.evolved[id] ? '★' : String(g.levels[id]), left + 36, y + 30, 10, '#e9ead7', 'center');
         }
-        this.line(846,20,846,33,ink,3); this.line(854,20,854,33,ink,3);
     }
-    backdrop() { this.c.fillStyle = '#1e261cc9'; this.c.fillRect(0, 0, W, H); }
+    hud(g: Game) {
+        this.text(this.time(g.time), W / 2, 35, 27, '#303a2d', 'center', 800);
+        this.text('击败 ' + g.kills, W / 2, 63, 15, '#39442f', 'center');
+        this.abilityBar(g);
+        const settingsX = W - 58;
+        this.button(settingsX, 20, 51, 29, '', 'settings');
+        const c = this.c;
+        c.save(); c.translate(settingsX + 25.5, 34.5);
+        for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); this.box(-2, -12, 4, 6, '#e9ead7', 1); }
+        this.ellipse(0, 0, 9, 9, '#e9ead7'); this.ellipse(0, 0, 4, 4, '#c1de7a'); c.restore();
+    }
+    backdrop() { this.c.fillStyle = '#1e261cc9'; this.c.fillRect(-this.uiOffset.x / this.uiScale, -this.uiOffset.y / this.uiScale, W / this.uiScale, H / this.uiScale); }
     panel(title: string, subtitle: string, body: () => void) { this.backdrop(); this.c.save(); this.c.globalAlpha = this.entrance(); this.box(316, 126, 545, 332, '#202a20', 18, '#566147'); this.text(title, 588, 183, 31, '#e9ead7', 'center', 800); this.text(subtitle, 588, 222, 13, '#aeba98', 'center'); body(); this.c.restore(); }
     choices(g: Game) {
         this.backdrop();
-        const width = 170, gap = 14, total = g.choices.length * width + (g.choices.length - 1) * gap, start = SAFE + (W - SAFE - total) / 2;
-        const center = SAFE + (W - SAFE) / 2;
+        const width = 170, gap = 14, total = g.choices.length * width + (g.choices.length - 1) * gap, start = 588 - total / 2;
+        const center = 588;
         this.c.save(); this.c.globalAlpha = this.entrance();
         this.text(`等级 ${g.level}`, center, 140, 28, '#e9ead7', 'center', 800);
-        const barX = center - 120.5, barY = 416;
-        this.box(barX, barY, 241, 38, '#f2eddc', 8);
-        this.text('能力', barX + 21, barY + 19, 11, '#505943', 'center');
-        for (let slot = 0; slot < 4; slot++) {
-            const x = barX + 40 + slot * 49, id = g.weapons[slot];
-            if (id === undefined) { this.box(x, barY + 4, 29, 29, '#d6d7c6', 6); this.text('＋', x + 14, barY + 19, 14, '#a6ad98', 'center'); }
-            else { this.icon(id, x, barY + 4, 29, g.evolved[id]); this.text(g.evolved[id] ? '★' : String(g.levels[id]), x + 37, barY + 19, 11, '#505943', 'center'); }
-        }
         this.c.restore();
         g.choices.forEach((id, i) => {
             const x = start + i * (width + gap), item = ITEMS[id];
             this.c.save(); this.c.globalAlpha = this.entrance(i * .055);
-            this.box(x, 180, width, 212, this.hover === 'pick:' + id ? '#414d36' : '#2b3528', 12, '#667451');
+            this.box(x, 180, width, 212, this.hover === 'pick:' + id ? '#414d36' : '#2c3829', 12, '#566147');
             this.icon(id, x + 15, 200, 35, g.evolved[id]);
             this.text(item.maxLevel === 0 ? '一次性 · 不可升级' : g.levels[id] ? `lv.${g.levels[id]} → lv.${g.levels[id] + 1}` : '新！', x + width - 12, 218, 12, item.color, 'right');
-            this.text(item.name, x + 18, 268, 20, '#f1efdc');
+            this.text(item.name, x + 18, 268, 20, '#e9ead7');
             const lines = (item.upgrades?.[g.levels[id]] ?? item.desc).match(/.{1,12}/gu) ?? [];
-            lines.forEach((line, j) => this.text(line, x + 18, 305 + j * 18, 11, '#bfc7ad'));
+            lines.forEach((line, j) => this.text(line, x + 18, 305 + j * 18, 11, '#d3dbc4'));
             this.c.restore();
-            this.buttons.push({ x, y: 180, w: width, h: 212, action: 'pick:' + id });
+            this.buttons.push({ x: x * this.uiScale + this.uiOffset.x, y: 180 * this.uiScale + this.uiOffset.y, w: width * this.uiScale, h: 212 * this.uiScale, action: 'pick:' + id });
         });
     }
-    private cameraRing(y: number, progress: number, color: string) {
-        const c = this.c, start = -Math.PI / 2;
-        c.save();
-        c.lineWidth = 14;
-        c.lineCap = 'round';
-        c.beginPath(); c.arc(135.6, y, 123.5, 0, Math.PI * 2);
-        c.strokeStyle = '#343d30'; c.stroke();
-        const value = Math.max(0, Math.min(1, progress));
-        if (value > .001) {
-            c.beginPath(); c.arc(135.6, y, 123.5, start, start + Math.PI * 2 * value);
-            c.strokeStyle = color; c.stroke();
-        }
-        c.restore();
+    private healthBar() {
+        const x = ANCHOR.x - 28, y = ANCHOR.y + 13;
+        const value = Math.max(0, Math.min(1, this.hp));
+        this.box(x, y, 56, 8, '#263122', 4);
+        if (value > 0) this.box(x + 2, y + 2, 52 * value, 4, value <= .25 ? '#f07868' : '#e7a394', 2);
     }
-    lenses() { for (const y of [143, 429]) {
-        this.ellipse(135.6, y, 114.4, 114.4, '#111510');
-    } }
+    private experienceBar() {
+        const c = this.c;
+        c.fillStyle = '#35432f';
+        c.fillRect(0, 0, W, 8);
+        c.fillStyle = '#bed984';
+        c.fillRect(0, 0, W * Math.max(0, Math.min(1, this.xp)), 8);
+    }
 }

@@ -1,9 +1,23 @@
 export class Sound {
     ctx: AudioContext | null = null;
-    muted = false;
+    volume = 1;
+    private master: GainNode | null = null;
+    get muted() { return this.volume === 0; }
+    set muted(value: boolean) { this.setVolume(value ? 0 : 1); }
+    setVolume(value: number) {
+        this.volume = Math.max(0, Math.min(1, value));
+        if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, .015);
+    }
     private last = new Map<string, number>();
     private hissNoise: AudioBuffer | null = null;
-    unlock() { this.ctx ??= new AudioContext(); void this.ctx.resume(); }
+    unlock() {
+        this.ctx ??= new AudioContext();
+        if (!this.master) {
+            this.master = this.ctx.createGain(); this.master.gain.value = this.volume;
+            this.master.connect(this.ctx.destination);
+        }
+        void this.ctx.resume();
+    }
     play(kind: string) {
         if (!this.ctx || this.muted) return;
         const t = this.ctx.currentTime;
@@ -21,7 +35,7 @@ export class Sound {
             g.gain.setValueAtTime(0, start);
             g.gain.linearRampToValueAtTime(kind === 'pickup' ? .015 : .03, start + .006);
             g.gain.exponentialRampToValueAtTime(.001, start + duration);
-            o.connect(g); g.connect(this.ctx!.destination);
+            o.connect(g); g.connect(this.master!);
             o.onended = () => { o.disconnect(); g.disconnect(); };
             o.start(start); o.stop(start + duration + .01);
         });
@@ -42,7 +56,7 @@ export class Sound {
         gain.gain.setValueAtTime(0, t);
         gain.gain.linearRampToValueAtTime(.12, t + .025);
         gain.gain.exponentialRampToValueAtTime(.001, t + duration);
-        source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        source.connect(filter); filter.connect(gain); gain.connect(this.master!);
         source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
         source.start(t); source.stop(t + duration);
     }

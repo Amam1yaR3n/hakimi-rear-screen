@@ -1,5 +1,5 @@
 import { CFG, ANCHOR, W, H, SAFE, ITEMS, ID, ELITE_HISS } from './config';
-export type Mode = 'ready' | 'playing' | 'paused' | 'details' | 'choice' | 'evolution' | 'chest' | 'over';
+export type Mode = 'ready' | 'playing' | 'paused' | 'settings' | 'details' | 'choice' | 'evolution' | 'chest' | 'over';
 export type EliteHiss = {
     phase: 'chase' | 'windup' | 'recovery';
     kind: 'circle' | 'cone';

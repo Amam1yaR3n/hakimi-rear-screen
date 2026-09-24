@@ -1,6 +1,17 @@
 const ENDLESS_START = 360;
 const endlessGrowth = (t: number) => 1 + Math.max(0, t - ENDLESS_START) / 120;
-export const W = 904, H = 572, SAFE = 271.2, ANCHOR = { x: 588, y: 330 };
+// Keep enough logical space for the menus; expand the other axis to fill the screen.
+export let W = 640, H = 572;
+// Compatibility for existing consumers: the playable area now starts at the left edge.
+export const SAFE = 0;
+export const ANCHOR = { x: W / 2, y: H / 2 };
+export function resizeViewport(width: number, height: number) {
+    const scale = Math.min(width / 640, height / 572);
+    W = width / scale;
+    H = height / scale;
+    ANCHOR.x = W / 2;
+    ANCHOR.y = H / 2;
+}
 export const ELITE_HISS = {
     firstDelay: 4, chaseDuration: 5, recovery: .6, damageMultiplier: 1.5,
     circle: { radius: 240, windup: 2.2, halfAngle: Math.PI },
