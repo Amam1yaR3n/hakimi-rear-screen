@@ -3,7 +3,7 @@ import { Game } from './game';
 import { Input } from './input';
 import { Renderer } from './render';
 import { Sound } from './audio';
-import { W, H } from './config';
+import { screenView, resizeScreen } from './screen-layout';
 const canvas = document.querySelector('canvas')!;
 const context = canvas.getContext('2d')!;
 const game = new Game(), input = new Input(), sound = new Sound(), render = new Renderer(context);
@@ -14,9 +14,19 @@ try {
 }
 catch { }
 render.best = best;
-function resize() { const dpr = Math.min(window.devicePixelRatio || 1, 2); canvas.width = W * dpr; canvas.height = H * dpr; context.setTransform(dpr, 0, 0, dpr, 0, 0); }
+function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
+    resizeScreen(width, height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    const sx = canvas.width / width, sy = canvas.height / height;
+    context.setTransform(screenView.scale * sx, 0, 0, screenView.scale * sy, screenView.offsetX * sx, screenView.offsetY * sy);
+    render.draw(game, 0);
+}
 resize();
 window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(canvas);
 game.onEffect = (kind, x, y) => render.effect(kind, x, y);
 game.onSound = k => sound.play(k);
 function openDetails() {
@@ -65,7 +75,7 @@ async function action(id: string) {
         input.calibrate();
     }
 }
-function point(e: { clientX: number; clientY: number }) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+function point(e: { clientX: number; clientY: number }) { const r = canvas.getBoundingClientRect(); return { x: screenView.left + (e.clientX - r.left) * screenView.width / r.width, y: screenView.top + (e.clientY - r.top) * screenView.height / r.height }; }
 let detailsDrag: { id: number; lastY: number } | undefined;
 const buttonAt = (p: { x: number; y: number }) => render.buttons.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
 canvas.addEventListener('pointermove', e => {
@@ -115,7 +125,7 @@ canvas.addEventListener('wheel', e => {
     e.preventDefault();
     const p = point(e);
     if (!render.detailsContains(p.x, p.y)) return;
-    const scale = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? render.detailsViewport.h : H / canvas.getBoundingClientRect().height;
+    const scale = e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? render.detailsViewport.h : screenView.height / canvas.getBoundingClientRect().height;
     render.scrollDetails(e.deltaY * scale);
 }, { passive: false });
 window.addEventListener('keydown', e => {

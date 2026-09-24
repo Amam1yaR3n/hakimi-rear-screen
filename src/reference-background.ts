@@ -1,4 +1,5 @@
 import { W, H } from './config';
+import { screenView } from './screen-layout';
 
 // Canvas artwork ported from 哈基米无双(1).html; no device frame or HUD.
 export function createReferenceBackground(ctx: CanvasRenderingContext2D) {
@@ -129,11 +130,11 @@ export function createReferenceBackground(ctx: CanvasRenderingContext2D) {
             base.addColorStop(0, '#b6e47a'); base.addColorStop(.48, '#d8ef99'); base.addColorStop(1, '#a4da6f');
             const glow = ctx.createRadialGradient(W * .55, H * .45, 10, W * .62, H * .46, W * .62);
             glow.addColorStop(0, '#f2ffc766'); glow.addColorStop(1, '#4fb57400');
-            ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = base; ctx.fillRect(screenView.left, screenView.top, screenView.width, screenView.height);
+            ctx.fillStyle = glow; ctx.fillRect(screenView.left, screenView.top, screenView.width, screenView.height);
             for (const m of motes) {
                 ctx.globalAlpha = .08 + .07 * Math.sin(clock * .002 + m.p);
-                E((m.x + clock * m.v) % W, m.y + Math.sin(clock * .001 + m.p) * 9, m.r, m.r, '#58a95d');
+                E(screenView.left + (m.x / W * screenView.width + clock * m.v) % screenView.width, screenView.top + m.y / H * screenView.height + Math.sin(clock * .001 + m.p) * 9, m.r, m.r, '#58a95d');
             }
             ctx.restore();
         },
@@ -141,8 +142,8 @@ export function createReferenceBackground(ctx: CanvasRenderingContext2D) {
             const cell = 74 * DP, pad = 42 * DP;
             ctx.save(); ctx.translate(ox, oy);
             ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-            for (let gx = Math.floor((-ox - pad) / cell); gx <= Math.ceil((W - ox + pad) / cell); gx++) {
-                for (let gy = Math.floor((-oy - pad) / cell); gy <= Math.ceil((H - oy + pad) / cell); gy++) {
+            for (let gx = Math.floor((screenView.left - ox - pad) / cell); gx <= Math.ceil((screenView.right - ox + pad) / cell); gx++) {
+                for (let gy = Math.floor((screenView.top - oy - pad) / cell); gy <= Math.ceil((screenView.bottom - oy + pad) / cell); gy++) {
                     const x = (gx + .12 + noise(gx, gy, 1) * .76) * cell;
                     const y = (gy + .12 + noise(gx, gy, 2) * .76) * cell;
                     const n = noise(gx, gy, 3), z = .46 + noise(gx, gy, 4) * .22;
