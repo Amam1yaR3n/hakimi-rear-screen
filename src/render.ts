@@ -583,10 +583,10 @@ export class Renderer {
     private experienceOrb(x: number, y: number, value: number) {
         const radius = value >= 16 ? 8 : value >= 4 ? 6.5 : 5.5;
         this.ellipse(x, y + radius + 1, radius, 2, '#254b352d');
-        this.ellipse(x, y, radius + 3, radius + 3, '#b9f77b26');
-        this.ellipse(x, y, radius, radius, '#8bd65e', '#456d39', 1);
-        this.ellipse(x, y - .7, radius - 1.3, radius - 1.3, '#b9ee80');
-        this.ellipse(x - radius * .3, y - radius * .35, radius * .3, radius * .24, '#f0ffd4');
+        this.ellipse(x, y, radius + 3, radius + 3, '#63bfff38');
+        this.ellipse(x, y, radius, radius, '#3195e8', '#174f83', 1);
+        this.ellipse(x, y - .7, radius - 1.3, radius - 1.3, '#70c5ff');
+        this.ellipse(x - radius * .3, y - radius * .35, radius * .3, radius * .24, '#e5f7ff');
     }
     private sonicBands(x: number, y: number, radius: number, angle: number, halfAngle: number, maxRadius: number) {
         if (radius <= 0 || maxRadius <= 0) return;
@@ -801,7 +801,7 @@ export class Renderer {
     }
     time(t: number) { return `${Math.floor(t / 60).toString().padStart(2, '0')}:${Math.floor(t % 60).toString().padStart(2, '0')}`; }
     hud(g: Game) {
-        this.cameraRing(cameraCutouts[0], this.xp, '#bed984');
+        this.cameraRing(cameraCutouts[0], this.xp, '#45a9ff');
         this.cameraRing(cameraCutouts[1], this.hp, this.hp <= .25 ? '#f07868' : '#e7a394');
         this.text(this.time(g.time), SAFE + 16, 27, 27, '#303a2d', 'left', 800);
         this.text('击败 ' + g.kills, 588, 27, 15, '#39442f', 'center');
