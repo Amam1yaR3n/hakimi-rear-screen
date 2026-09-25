@@ -797,7 +797,7 @@ export class Renderer {
     }
     time(t: number) { return `${Math.floor(t / 60).toString().padStart(2, '0')}:${Math.floor(t % 60).toString().padStart(2, '0')}`; }
     hud(g: Game) {
-        this.cameraRing(cameraCutouts[0], this.xp, '#bed984');
+        this.cameraRing(cameraCutouts[0], this.xp, '#45a9ff');
         this.cameraRing(cameraCutouts[1], this.hp, this.hp <= .25 ? '#f07868' : '#e7a394');
         this.text(this.time(g.time), SAFE + 16, 27, 27, '#303a2d', 'left', 800);
         this.text('击败 ' + g.kills, 588, 27, 15, '#39442f', 'center');
