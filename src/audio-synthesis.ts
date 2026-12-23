@@ -107,7 +107,7 @@ export function cueBuffer(ctx: AudioContext, kind: Cue, step = 0, rich = false) 
         if (kind === 'evolve') p.tone(.24, .4, 262, 262, .3).tone(.26, .36, 784, 784, .2);
         return p.finish();
     }
-    const duration = kind === 'pickup' ? .075 : kind === 'hurt' ? .12 : kind === 'death' ? .38 : kind === 'bomb' ? .24 : kind === 'transform' ? .3 : kind === 'magnet' ? .22 : kind === 'heal' ? .2 : .085;
+    const duration = kind === 'pickup' ? .075 : kind === 'hurt' ? .12 : kind === 'death' ? .38 : kind === 'bomb' ? 1.15 : kind === 'transform' ? .3 : kind === 'magnet' ? .22 : kind === 'heal' ? .2 : .085;
     const p = new Patch(ctx, duration);
     switch (kind) {
         case 'pickup': {
@@ -119,7 +119,17 @@ export function cueBuffer(ctx: AudioContext, kind: Cue, step = 0, rich = false) 
         case 'hurt': p.tone(0, duration, 190, 65, .7, .35).noise(0, .035, .4, .2); break;
         case 'heal': p.tone(0, .15, 440, 550, .5).tone(.045, .15, 660, 825, .3); break;
         case 'magnet': p.noise(0, duration, .3, .1).tone(0, duration, 220, 880, .55, .12); break;
-        case 'bomb': p.tone(0, duration, 155, 35, .8, .2).noise(0, .18, .65, .15); break;
+        case 'bomb':
+            // Crack, falling pressure thump, then rolling debris and a soft rumble tail.
+            p.noise(0, .065, 1.1, .85)
+                .tone(0, .5, 185, 42, .95, .28)
+                .tone(.018, .85, 78, 32, .6, .18)
+                .noise(.012, .48, .95, .26)
+                .noise(.075, 1.075, .85, .055)
+                .noise(.12, .14, .35, .65)
+                .noise(.23, .18, .24, .5)
+                .noise(.39, .23, .15, .35);
+            break;
         case 'transform': p.tone(0, duration, 165, 440, .5, .3).tone(.07, .22, 330, 660, .35).noise(0, .18, .3); break;
         case 'death': p.tone(0, duration, 330, 82, .6).tone(.08, .28, 247, 61, .3); break;
         case 'uiBack': p.tone(0, duration, 620, 410, .45); break;

@@ -2,7 +2,7 @@ import type { CharacterId } from './config';
 const names = ['hakimi', 'maodie', 'dagoujiao', 'maodie-hiss', 'hakimi-arched-hiss', 'banana-cat', 'banana-cat-arched-hiss', 'dai-cat', 'dai-cat-arched-hiss', 'naiwa', 'naiwa-laugh', 'niulai', 'niulai-charge', 'kangaroo', 'kangaroo-windup', 'salary-cat', 'salary-cat-arched-hiss'] as const;
 type Sprite = { normal: HTMLCanvasElement; flash: HTMLCanvasElement };
 const sprites: (Sprite | undefined)[] = [];
-
+// PNG artwork is rendered through Canvas 2D, including elites and attack poses.
 // Shared across renderers. Opaque drafts keep the procedural character visible
 // until the artist replaces the same PNG with a transparent cutout.
 export const characterSpritesReady = Promise.all(names.map(async (name, type) => {
@@ -105,6 +105,10 @@ export function playerAnimationSprite(characterId: CharacterId, time: number, ph
     if (!frames) return undefined;
     // Atlas indices 2/4 are the two raised-paw poses; omit the passing poses.
     // Each pose lasts one movement phase: a full cycle takes twice as long as before.
-    const frame = characterId === 'salary-cat' ? Math.floor(time / .21) % 4 : motion > .12 ? (Math.floor(phase) % 2 === 0 ? 2 : 4) : time % 4.2 > 4.02 ? 1 : 0;
+    // Salary cat loops all four poses at equal intervals on the game clock.
+    // Movement and skill casts must not restart it; pausing freezes the same clock.
+    const frame = characterId === 'salary-cat'
+        ? Math.floor(time / .14) % frames.length
+        : motion > .12 ? (Math.floor(phase) % 2 === 0 ? 2 : 4) : time % 4.2 > 4.02 ? 1 : 0;
     return flash ? frames[frame].flash : frames[frame].normal;
 }

@@ -37,7 +37,8 @@ export function drawAbilityIcon(c: CanvasRenderingContext2D, id: number, x: numb
         if (outline) { c.strokeStyle = ink; c.lineWidth = outlineWidth; c.stroke(); }
     };
     c.beginPath(); c.roundRect(0, 0, 40, 40, 8); c.fillStyle = backgrounds[id] ?? '#d5e4d2'; c.fill();
-    const artwork = abilityArtwork(id, evolved);
+    // Use the shared silver-and-champagne geometry instead of the old gold dart PNG.
+    const artwork = id === ID.dart && evolved ? undefined : abilityArtwork(id, evolved);
     if (artwork) {
         c.imageSmoothingEnabled = true;
         c.imageSmoothingQuality = 'high';
@@ -132,7 +133,7 @@ export function drawAbilityIcon(c: CanvasRenderingContext2D, id: number, x: numb
             c.save(); c.translate(20, 20); c.rotate(Math.PI / 4); c.scale(.7, .7);
             drawShuriken(c, evolved);
             c.restore();
-            if (evolved) stroke('M6 9 L6 13 M4 11 L8 11 M33 27 L33 33 M30 30 L36 30', '#fff7cc', 1.7);
+            if (evolved) stroke('M6 9 L6 13 M4 11 L8 11 M33 27 L33 33 M30 30 L36 30', '#f1f7fa', 1.7);
             break;
         case ID.tornado:
             // Loading/error fallback only; the generated PNGs are the primary artwork.

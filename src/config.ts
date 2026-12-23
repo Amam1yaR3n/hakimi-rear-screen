@@ -1,5 +1,12 @@
 const ENDLESS_START = 360;
 const endlessGrowth = (t: number) => 1 + Math.max(0, t - ENDLESS_START) / 120;
+const enemySpeed = (t: number, elite = false) => {
+    const originalSpeed = (42 + Math.min(70, t * .12)) * Math.sqrt(endlessGrowth(t));
+    if (t <= ENDLESS_START) return originalSpeed;
+    const speedAtEndlessStart = 42 + Math.min(70, ENDLESS_START * .12);
+    // Reduce all speed gained after six minutes, including the remaining base-speed ramp.
+    return speedAtEndlessStart + (originalSpeed - speedAtEndlessStart) * (elite ? .25 : .5);
+};
 // Keep enough logical space for the menus; expand the other axis to fill the screen.
 export let W = 640, H = 572;
 // Compatibility for existing consumers: the playable area now starts at the left edge.
@@ -20,7 +27,7 @@ export const ELITE_HISS = {
 export const KANGAROO = { firstDelay: 4, triggerRadius: 300, windup: .4, tracking: 1, lock: .8, falling: .2, radius: 110, recovery: .8, cooldown: 5, damageMultiplier: 1.5 } as const;
 export const NIULAI = { firstDelay: 4, triggerRadius: 520, tracking: 1.2, lock: .6, length: 600, width: 100, speed: 900, recovery: .8, cooldown: 5, damageMultiplier: 1.5 } as const;
 export const NAIWA = { triggerRadius: 220, chaseDuration: 1, recovery: 2.6 } as const;
-export const CFG = { duration: ENDLESS_START, speed: 142, pickup: 52, ricePickup: 110, baseHP: 100, enemyCap: 420, spawnInterval: (t: number) => Math.max(.065, .55 - t * .0015) * .9, enemyHP: (t: number, elite = false) => 14 * (elite ? 12 : 1) * (1 + t / (elite ? 40 : 45)) * (1 + .8 * (t / 600) ** 2) * endlessGrowth(t), xpNeed: (level: number) => Math.round(7 + level * 2.5), contactDamage: 10, enemySpeed: (t: number) => (42 + Math.min(70, t * .12)) * Math.sqrt(endlessGrowth(t)), enemyDamage: (t: number) => 10 * (1 + Math.max(0, t - 180) / 420) * endlessGrowth(t), itemDrops: { heal: .00525, magnet: .002, bomb: .0015 } };
+export const CFG = { duration: ENDLESS_START, speed: 142, pickup: 52, ricePickup: 110, baseHP: 100, enemyCap: 420, spawnInterval: (t: number) => Math.max(.065, .55 - t * .0015) * .9, enemyHP: (t: number, elite = false) => 14 * (elite ? 12 : 1) * (1 + t / (elite ? 40 : 45)) * (1 + .8 * (t / 600) ** 2) * endlessGrowth(t), xpNeed: (level: number) => Math.round(7 + level * 2.5), contactDamage: 10, enemySpeed, enemyDamage: (t: number) => 10 * (1 + Math.max(0, t - 180) / 420) * endlessGrowth(t), itemDrops: { heal: .00525, magnet: .002, bomb: .0015 } };
 export type Item = {
     name: string; short: string; color: string; desc: string;
     kind: 'weapon' | 'passive'; maxLevel: number; upgrades?: string[]; evo?: string;
@@ -41,19 +48,19 @@ export const ITEMS: Item[] = [
     { name: '攻击力', short: '攻', color: '#eaa57b', desc: '伤害每级＋10%，叮咚鸡除外', kind: 'passive', maxLevel: 5 },
     { name: '子弹数量', short: '多', color: '#e7cc7d', desc: '数量＋1，光环、大运、叮咚鸡、曼波除外', kind: 'passive', maxLevel: 2 },
     { name: '复活', short: '生', color: '#eabed6', desc: '一次半血复活，三秒无敌', kind: 'passive', maxLevel: 0 },
-    { name: '速度', short: '速', color: '#afd58c', desc: '移动速度及蜂蜜海移动、成长每级＋10%', kind: 'passive', maxLevel: 5 },
+    { name: '速度', short: '速', color: '#afd58c', desc: '移动速度及哈基蜜海成长每级＋10%', kind: 'passive', maxLevel: 5 },
     { name: '经验加成', short: '经', color: '#ddd48c', desc: '每级获取经验增加 10%', kind: 'passive', maxLevel: 5 },
     { name: '吸取范围', short: '吸', color: '#a6d8cc', desc: '每级吸取范围增加 20%', kind: 'passive', maxLevel: 5 },
-    { name: '持续时间', short: '时', color: '#b7b7e1', desc: '糖块、卡车、猫耳、蜂蜜、曼波、龙卷风持续＋10%', kind: 'passive', maxLevel: 5 },
-    { name: '子弹速度', short: '飞', color: '#9bbce1', desc: '糖块、卡车、猫耳、绿豆、香蕉、手里剑、龙卷风速度及蜂蜜海成长＋10%', kind: 'passive', maxLevel: 5 },
+    { name: '持续时间', short: '时', color: '#b7b7e1', desc: '糖块、卡车、猫耳、哈基蜜、曼波、龙卷风持续＋10%', kind: 'passive', maxLevel: 5 },
+    { name: '子弹速度', short: '飞', color: '#9bbce1', desc: '糖块、卡车、猫耳、绿豆、香蕉、手里剑、龙卷风速度及哈基蜜海成长＋10%', kind: 'passive', maxLevel: 5 },
     { name: '攻击范围', short: '范', color: '#b1d6a3', desc: '范围每级＋10%，叮咚鸡除外', kind: 'passive', maxLevel: 5 },
     { name: '妙脆角', short: '耳', color: '#c9b69a', desc: '旋转猫耳向上抛射，穿透沿途敌人', kind: 'weapon', maxLevel: 8, evo: '妙脆角·满天脆' },
     { name: '叮咚鸡', short: '鸡', color: '#f1ce75', desc: '突脸清屏，概率保留本次击杀掉落', kind: 'weapon', maxLevel: 8, evo: '叮咚鸡·开饭' },
     { name: '幸运', short: '幸', color: '#98cf8b', desc: '提高掉率、多项宝箱、双倍经验球与天堂手里剑暴击概率', kind: 'passive', maxLevel: 5 },
     { name: '南北绿豆', short: '豆', color: '#a4d277', desc: '瞄准最近敌人，逐颗发射穿透绿豆', kind: 'weapon', maxLevel: 8, evo: '南北绿豆机关炮',
       upgrades: ['自动瞄准，发射绿豆', '每批数量＋1', '批次间隔－0.1秒', '伤害＋10', '每批数量＋1', '可命中敌人数＋1', '每批数量＋1', '伤害＋10，间隔－0.1秒'] },
-    { name: '蜂蜜', short: '蜜', color: '#edbd58', desc: '蜂蜜罐落地留下持续伤害的蜂蜜池', kind: 'weapon', maxLevel: 8, evo: '蜂蜜海',
-      upgrades: ['落罐生成蜂蜜池', '数量＋1，基础半径＋20%', '伤害＋10，持续＋0.5秒', '数量＋1，基础半径＋20%', '伤害＋10，持续＋0.5秒', '数量＋1，基础半径＋20%', '伤害＋5', '伤害＋5，基础半径＋20%'] },
+    { name: '哈基蜜', short: '蜜', color: '#edbd58', desc: '哈基蜜罐落地留下持续伤害的哈基蜜池', kind: 'weapon', maxLevel: 8, evo: '哈基蜜海',
+      upgrades: ['落罐生成哈基蜜池', '数量＋1，基础半径＋20%', '伤害＋10，持续＋0.5秒', '数量＋1，基础半径＋20%', '伤害＋10，持续＋0.5秒', '数量＋1，基础半径＋20%', '伤害＋5', '伤害＋5，基础半径＋20%'] },
     { name: '曼波', short: '♪', color: '#c5a3e8', desc: '纵向音波贯穿敌群，持续跟随角色', kind: 'weapon', maxLevel: 8, evo: '超级曼波',
       upgrades: ['释放纵向音符波', '宽度＋40像素', '持续＋0.5秒，间隔＋0.75秒', '宽度＋10，伤害＋10', '持续＋0.5秒，间隔＋0.75秒', '宽度＋10，伤害＋10', '持续＋0.5秒，间隔＋0.75秒', '宽度＋10，伤害＋10'] },
     { name: '香蕉', short: '蕉', color: '#efce59', desc: '朝最后移动方向连续投掷直线香蕉', kind: 'weapon', maxLevel: 8, evo: '香蕉风暴',

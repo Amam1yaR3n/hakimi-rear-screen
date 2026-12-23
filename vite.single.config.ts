@@ -22,6 +22,7 @@ const characterNames = [
   'hakimi-animation',
   'banana-cat-animation',
   'salary-cat-animation',
+  'salary-cat-arched-hiss',
 ] as const;
 
 function singleHtmlPlugins(): Plugin[] {

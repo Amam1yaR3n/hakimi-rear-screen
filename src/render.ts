@@ -1,3 +1,7 @@
+import { drawAura, HoneyGroundArt } from './ground-ability-art';
+import { drawBubbleGum, drawMamboStage } from './evolution-art';
+import { drawTornado } from './tornado-art';
+import { drawBananaFlight } from './banana-art';
 import { drawShuriken, drawShurikenWake } from './shuriken-art';
 import { SkillEffects, easeOut, motionTail, strokePath } from './skill-fx';
 import type { SkillEvent } from './skill-fx';
@@ -14,7 +18,8 @@ import { W, H, ANCHOR, ITEMS, ID, ELITE_HISS, NAIWA, NIULAI, KANGAROO, CHARACTER
 import { characterSprite, spinosaurusSprite, playerAnimationSprite } from './sprites';
 import { drawAbilityIcon } from './icons';
 // Visual scale only; enemy collision radii and attack telegraphs stay unchanged.
-const ENEMY_VISUAL_SCALE = .9;
+const ENEMY_VISUAL_SCALE = .9 * 1.25;
+const ELITE_VISUAL_SCALE = ENEMY_VISUAL_SCALE * 1.1;
 export type Button = {
     x: number;
     y: number;
@@ -25,6 +30,7 @@ export type Button = {
 export class Renderer {
     private readonly forestRenderer = new ForestRenderer();
     private readonly skillEffects = new SkillEffects();
+    private readonly honeyArt = new HoneyGroundArt();
     private dustStep = 0;
     private footDust: { x: number; y: number; born: number; side: number }[] = [];
     laughLevel: (id: number, delay?: number) => number = () => 0;
@@ -48,7 +54,20 @@ export class Renderer {
     private detailsScroll = 0;
     private detailsMaxScroll = 0;
     private readonly detailsLocalViewport = { x: 326, y: 132, w: 520, h: 364 };
-    private get modalScale() { return Math.min(1, W * .84 / 600, H * .82 / 470); }
+    private readonly touchUI = window.matchMedia('(pointer: coarse)');
+    private get mobileUI() { return this.touchUI.matches || navigator.maxTouchPoints > 0; }
+    private get hudScale() { return this.mobileUI ? 1.25 : 1; }
+    private get mobileHudTop() {
+        const screen = this.c.canvas.getBoundingClientRect();
+        // Portrait HUD needs only a small screen-space gutter above its first row.
+        if (H > W) return 12 * H / Math.max(1, screen.height);
+        // Reserve the top row for the host app's menu and close controls in landscape.
+        return Math.max(90, 64 * H / Math.max(1, screen.height));
+    }
+    private get modalScale() {
+        if (this.mobileUI && H > W) return Math.min(1.3, W * .96 / 582, H * .88 / 470);
+        return Math.min(1, W * .84 / 600, H * .82 / 470);
+    }
     get detailsViewport() {
         const s = this.modalScale, v = this.detailsLocalViewport;
         return { x: W / 2 + (v.x - 588) * s, y: H / 2 + (v.y - 286) * s, w: v.w * s, h: v.h * s };
@@ -64,30 +83,30 @@ export class Renderer {
         finally { this.c.restore(); this.uiOffset = { x: 0, y: 0 }; this.uiScale = 1; }
     }
     volume = 1;
-    get volumeTrack() {
+    musicVolume = .35;
+    selectedVolume: 'effects' | 'music' = 'effects';
+    get volumeTracks() {
         const s = this.modalScale;
-        return { x: W / 2 - 180 * s, y: H / 2 + 4 * s, w: 360 * s, h: 44 * s };
+        return (['effects', 'music'] as const).map((kind, i) => ({ kind,
+            x: W / 2 + (440 - 588) * s, y: H / 2 + (250 + i * 76 - 22 - 286) * s,
+            w: 328 * s, h: 44 * s }));
     }
     private settingsPanel() {
         this.backdrop();
         this.box(316, 126, 545, 332, '#202a20', 18, '#566147');
         this.text('设置', 342, 165, 28, '#e9ead7', 'left', 800);
         this.closeButton(785, 143, 'settings:close');
-        this.text(this.volume === 0 ? '静音' : Math.round(this.volume * 100) + '%', 588, 266, 22, '#e9ead7', 'center');
-        this.box(408, 307, 360, 10, '#35432f', 5);
-        if (this.volume > 0) this.box(408, 307, 360 * this.volume, 10, '#c1de7a', 5);
-        this.ellipse(408 + 360 * this.volume, 312, 13, 13, '#c1de7a', '#566147', 2);
-        this.poly([[365,306],[372,306],[380,299],[380,325],[372,318],[365,318]], '#dedfcd', '');
-        const c = this.c;
-        c.save(); c.strokeStyle = '#dedfcd'; c.lineWidth = 2;
-        if (this.volume === 0) {
-            this.line(385,307,393,317,'#dedfcd'); this.line(393,307,385,317,'#dedfcd');
-        } else for (const r of [7,12]) { c.beginPath(); c.arc(380,312,r,-.8,.8); c.stroke(); }
-        c.restore();
+        for (const [i, value] of [this.volume, this.musicVolume].entries()) {
+            const y = 250 + i * 76;
+            this.text(i === 0 ? '音效' : '音量', 362, y + 7, 22, '#e9ead7', 'left');
+            this.box(440, y - 5, 328, 10, '#35432f', 5);
+            if (value > 0) this.box(440, y - 5, 328 * value, 10, '#c1de7a', 5);
+            this.ellipse(440 + 328 * value, y, 13, 13, '#c1de7a', '#566147', 2);
+        }
         this.button(446, 393, 284, 42, '能力与被动', 'settings:details', true);
     }
     private closeButton(x: number, y: number, action: string) {
-        this.button(x, y, 52, 40, '×', action, true);
+        this.button(x, y, 52, 40, '×', action, true, 28);
     }
     drawJoystick(stick: { x: number; y: number; dx: number; dy: number; radius: number } | undefined) {
         if (!stick) return;
@@ -442,7 +461,7 @@ export class Renderer {
         }
         c.restore();
     }
-    button(x: number, y: number, w: number, h: number, label: string, action: string, primary = false) { const hovered = this.hover === action; const c = this.c; c.save(); if (this.pressed === action) { c.translate(x + w / 2, y + h / 2); c.scale(.96, .96); c.translate(-x - w / 2, -y - h / 2); } this.box(x, y, w, h, primary ? (hovered ? '#d5ef94' : '#c1de7a') : (hovered ? '#424b3d' : '#2b332c'), 8, primary ? '' : '#515c49'); this.text(label, x + w / 2, y + h / 2, 14, primary ? '#20271b' : '#dedfcd', 'center', 700); c.restore(); this.buttons.push({ x: x * this.uiScale + this.uiOffset.x, y: y * this.uiScale + this.uiOffset.y, w: w * this.uiScale, h: h * this.uiScale, action }); }
+    button(x: number, y: number, w: number, h: number, label: string, action: string, primary = false, fontSize = 14) { const hovered = this.hover === action; const c = this.c; c.save(); if (this.pressed === action) { c.translate(x + w / 2, y + h / 2); c.scale(.96, .96); c.translate(-x - w / 2, -y - h / 2); } this.box(x, y, w, h, primary ? (hovered ? '#d5ef94' : '#c1de7a') : (hovered ? '#424b3d' : '#2b332c'), 8, primary ? '' : '#515c49'); this.text(label, x + w / 2, y + h / 2, fontSize, primary ? '#20271b' : '#dedfcd', 'center', 700); c.restore(); this.buttons.push({ x: x * this.uiScale + this.uiOffset.x, y: y * this.uiScale + this.uiOffset.y, w: w * this.uiScale, h: h * this.uiScale, action }); }
     icon(id: number, x: number, y: number, size = 29, evolved = false) {
         drawAbilityIcon(this.c, id, x, y, size, evolved);
     }
@@ -524,16 +543,16 @@ export class Renderer {
         for (let i = 0; i < g.gums.length; i++) {
             const gum = g.gums[i], evolved = g.evolved[ID.gum];
             const a = g.gumAngle + i * Math.PI * 2 / g.gums.length, tangent = a + Math.PI / 2;
-            const stretch = 1 + Math.sin(g.time * 12 + i * 2) * (evolved ? .18 : .06);
-            motionTail(c, gum.x + ox, gum.y + oy, tangent, 11 * g.attackRange, '#e6a7c7', evolved);
+            const stretch = 1 + Math.sin(g.time * 12 + i * 2) * (evolved ? .12 : .06);
+            if (!evolved) motionTail(c, gum.x + ox, gum.y + oy, tangent, 11 * g.attackRange, '#e6a7c7', false);
             c.save(); c.translate(gum.x + ox, gum.y + oy); c.rotate(tangent); c.scale(g.attackRange * stretch, g.attackRange / stretch);
             this.ellipse(0, 4, 13, 7, '#75426120');
-            if (evolved) {
-                c.beginPath(); c.moveTo(-9,-6); c.quadraticCurveTo(-19,-2,-21,0); c.quadraticCurveTo(-14,4,-9,5);
-                c.fillStyle = '#edbbd48c'; c.fill();
+            if (evolved) drawBubbleGum(c, g.time, i);
+            else {
+                this.box(-12, -9, 24, 18, '#efa9ca', 6, '#755468');
+                this.line(-6, -4, 3, -4, '#fff0e4', 2);
             }
-            this.box(-12, -9, 24, 18, evolved ? '#f3bfdc' : '#efa9ca', evolved ? 9 : 6, '#755468');
-            this.line(-6, -4, 3, -4, '#fff0e4', 2); c.restore();
+            c.restore();
         }
         for (const p of g.paws) {
             const x = p.x + ox, y = p.y + oy, landing = p.age >= .18;
@@ -662,6 +681,13 @@ export class Renderer {
             c.restore();
         }
     }
+    private eliteHealthBar(x: number, feetY: number, hp: number, max: number) {
+        const width = 52 * ELITE_VISUAL_SCALE, y = feetY - 89 * ELITE_VISUAL_SCALE;
+        const ratio = Math.max(0, Math.min(1, hp / Math.max(1, max)));
+        this.box(x - width / 2 - 2, y - 2, width + 4, 9, '#202a20', 3);
+        this.box(x - width / 2, y, width, 5, '#574339', 2);
+        if (ratio > 0) this.box(x - width / 2, y, width * ratio, 5, '#e88664', Math.min(2, width * ratio / 2));
+    }
     private fallingKangaroos(g: Game, ox: number, oy: number) {
         for (const e of g.enemies) {
             if (!e.alive || e.jump?.phase !== 'falling') continue;
@@ -671,8 +697,9 @@ export class Renderer {
             const height = Math.max(H + 100, landingY + 100);
             const y = landingY - height * (1 - progress * progress);
             this.c.save(); this.c.translate(x, y); this.c.scale(.94, 1.1);
-            this.character(13, 0, -27 * 1.05 * ENEMY_VISUAL_SCALE, 1.05 * ENEMY_VISUAL_SCALE, e.flash > 0, g.time, 0, 0, false, 0, undefined, false);
+            this.character(13, 0, -27 * 1.05 * ELITE_VISUAL_SCALE, 1.05 * ELITE_VISUAL_SCALE, e.flash > 0, g.time, 0, 0, false, 0, undefined, false);
             this.c.restore();
+            this.eliteHealthBar(x, y, e.hp, e.max);
         }
     }
     private eliteHissPath(hiss: EliteHiss, radius: number) {
@@ -835,7 +862,7 @@ export class Renderer {
             }
         }
         this.honeyGround(g, ox, oy);
-        if (g.levels[ID.aura]) this.auraVisual(ANCHOR.x, ANCHOR.y, g.auraRange, g.evolved[ID.aura], false, g.time);
+        if (g.levels[ID.aura]) drawAura(c, ANCHOR.x, ANCHOR.y, g.auraRange, g.evolved[ID.aura], g.time, g.auraPulseAt);
         const scene: { depth: number; draw: () => void }[] = [];
         for (const o of obstacles) scene.push({ depth: o.y, draw: () => this.forestRenderer.obstacle(c, o, ox, oy, g.player) });
         for (const t of g.trucks) {
@@ -847,22 +874,22 @@ export class Renderer {
         for (const e of g.enemies) {
             if (!e.alive || enemyIsAirborne(e)) continue;
             const x = sx(e.x), y = sy(e.y);
-            if (x < -60 || x > W + 60 || y < -20 || y > H + 110) continue;
+            if (x < -100 || x > W + 100 || y < -40 || y > H + 150) continue;
             scene.push({ depth: e.y, draw: () => {
-                const visualScale = (e.elite ? 1.05 : .62) * ENEMY_VISUAL_SCALE;
+                const visualScale = e.elite ? 1.05 * ELITE_VISUAL_SCALE : .62 * ENEMY_VISUAL_SCALE;
                 const braced = !enemyCanMove(e);
                 const charging = e.charge?.phase === 'charge';
                 const shake = e.charge?.phase === 'windup' ? Math.sin(g.time * 45) * 1.2 : 0;
                 this.character(e.eliteKind === 'kangaroo' ? 13 : e.eliteKind === 'niulai' ? 11 : e.eliteKind === 'naiwa' ? 9 : e.elite ? 1 : 2, x + shake, y - 27 * visualScale, visualScale, e.flash > 0,
                     g.time + e.x * .007 + e.y * .009, braced ? 0 : 1, 0, charging || e.hiss?.phase === 'recovery' || e.jump?.phase === 'windup' || e.jump?.phase === 'recovery', e.eliteKind === 'naiwa' ? this.laughLevel(e.uid) : 0);
-                if (!g.spinosaurusActive && (e.slowUntil ?? 0) > g.time) {
+                if (!g.spinosaurusActive && !braced && (e.slowUntil ?? 0) > g.time) {
                     c.save(); c.globalAlpha = Math.min(.65, (e.slowUntil! - g.time) * 2);
                     const pulse = Math.sin(g.time * 8 + e.uid) * 2;
-                    this.line(x - 10, y + 3, x + 9, y + 3, '#af96c4', 2);
-                    this.text('♪', x + 12, y - 3 + pulse, 12, '#ae90c2', 'center'); c.restore();
+                    this.ellipse(x, y + 3, 12, 4, '#a575cc25', '#c5a0e5', 1.5);
+                    this.text('♫', x + 13, y - 3 + pulse, 16, '#d9b2ef', 'center', 800); c.restore();
                 }
                 if (g.spinosaurusActive) {
-                    const top = y - (e.elite ? 76 : 49) * ENEMY_VISUAL_SCALE;
+                    const top = y - (e.elite ? 76 * ELITE_VISUAL_SCALE : 49 * ENEMY_VISUAL_SCALE);
                     this.box(x - 5, top - 8, 10, 17, '#303b2de6', 4);
                     this.text('!', x, top, 15, '#f2e6a2', 'center', 800);
                 }
@@ -871,6 +898,12 @@ export class Renderer {
         scene.push({ depth: g.player.y, draw: () => this.playerVisual(g) });
         scene.sort((a, b) => a.depth - b.depth);
         for (const object of scene) object.draw();
+        for (const e of g.enemies) {
+            if (!e.alive || !e.elite || enemyIsAirborne(e)) continue;
+            const x = sx(e.x), y = sy(e.y);
+            if (x < -100 || x > W + 100 || y < -40 || y > H + 150) continue;
+            this.eliteHealthBar(x, y, e.hp, e.max);
+        }
         if (g.intimidationWave) {
             const age = g.time - g.intimidationWave.startedAt;
             if (age >= 0 && age < .8) {
@@ -921,14 +954,13 @@ export class Renderer {
         this.hud(g);
         if (g.mode !== 'playing' && g.mode !== 'ready') this.buttons = [];
         if (g.mode === 'characters') this.characterPanel(g);
+        if (g.mode === 'choice') this.choices(g);
         this.centeredUI(() => {
             if (g.mode === 'leaderboard') this.rankPanel();
             if (g.mode === 'settings') this.settingsPanel();
             if (g.mode === 'chest') this.chestPanel(g);
             if (g.mode === 'details') this.detailsPanel(g);
-            if (g.mode === 'choice')
-                this.choices(g);
-            else if (g.mode === 'paused')
+            if (g.mode === 'paused')
                 this.panel('稍息，' + characterConfig(g.characterId).name + '。', '', () => { this.button(426, 290, 320, 46, '继续生存', 'resume', true); this.button(426, 348, 320, 46, '能力与被动', 'details', true); });
             else if (g.mode === 'evolution')
                 this.panel('进 化 完 成', ITEMS[g.lastEvolution].name + '  →  ' + ITEMS[g.lastEvolution].evo, () => { this.icon(g.lastEvolution, 560, 255, 54, true); this.text('现在，轮到它们害怕了。', 588, 333, 16, '#aeba98', 'center'); this.button(446, 379, 284, 45, '继续生存', 'resume', true); });
@@ -947,31 +979,6 @@ export class Renderer {
         if (g.mode === 'paused') this.hud(g);
         if (g.mode === 'choice') this.abilityBar(g);
         this.experienceBar();
-    }
-    private auraVisual(x: number, y: number, radius: number, evolved: boolean, icon = false, time = 0) {
-        const c = this.c, breath = .5 + .5 * Math.sin(time * 2.8);
-        c.save(); c.translate(x, y);
-        this.ellipse(0, 0, radius, radius, '#a99bd710');
-        this.ellipse(0, 0, radius - 1, radius - 1, 'transparent', '#8977a57a', 1.5);
-        c.globalAlpha = .28 + breath * .12;
-        if (evolved) {
-            // Broken inner border gives the evolved ward a silhouette, without expanding its hit area.
-            for (let i = 0; i < 8; i++) {
-                const a = i * Math.PI / 4 + time * .12;
-                c.beginPath(); c.arc(0, 0, radius * .91, a, a + .43); strokePath(c, '#dac6e3', icon ? 2 : 4);
-                const r = radius * .77, px = Math.cos(a + .22) * r, py = Math.sin(a + .22) * r;
-                c.save(); c.translate(px, py); c.rotate(a + .22);
-                this.poly([[-4,0],[0,-7],[4,0],[0,7]], '#e9e5b8', '#776d87');
-                this.line(8, -3, 8, 3, '#e9e5b8', 2); c.restore();
-            }
-        } else {
-            this.ellipse(0, 0, radius * (.8 + breath * .025), radius * (.8 + breath * .025), 'transparent', '#c4b5dd', 2);
-            for (let i = 0; i < 4; i++) {
-                const a = i * Math.PI / 2 + .4;
-                this.ellipse(Math.cos(a) * radius * .84, Math.sin(a) * radius * .84, 2, 2, '#dfd2e8');
-            }
-        }
-        c.restore();
     }
     private sonicBands(x: number, y: number, radius: number, angle: number, halfAngle: number, evolved: boolean, icon = false) {
         const c = this.c, spacing = icon ? 6 : evolved ? 19 : 15;
@@ -1029,79 +1036,28 @@ export class Renderer {
     }
     honeyGround(g: Game, ox: number, oy: number) {
         const c = this.c;
-        for (const pool of g.honeyPools) {
-            const x = pool.x + ox, y = pool.y + oy;
-            if (x + pool.radius < 0 || x - pool.radius > W || y + pool.radius < 0 || y - pool.radius > H) continue;
-            if (pool.fall > 0) { this.ellipse(x,y,pool.radius,pool.radius,'#e6b44c18','#c9a45755'); continue; }
-            c.save(); c.globalAlpha = Math.min(1,pool.life * 3);
-            const r = pool.radius, age = Math.max(0, g.time - pool.born - .35);
-            // Stable scallops stay within 4% of the circular hit area, without random shimmer.
-            c.beginPath();
-            for (let i = 0; i <= 64; i++) {
-                const a = i / 64 * Math.PI * 2;
-                const edge = r * (.98 + .02 * Math.cos(a * 8 + (pool.evolved ? Math.sin(age * 2) * .5 : 0)));
-                const px = x + Math.cos(a) * edge, py = y + Math.sin(a) * edge;
-                if (i === 0) c.moveTo(px,py); else c.lineTo(px,py);
-            }
-            c.closePath(); c.fillStyle = pool.evolved ? '#d99a304d' : '#edb64a42'; c.fill();
-            c.strokeStyle = pool.evolved ? '#a4763677' : '#bb832c88'; c.lineWidth = pool.evolved ? 3 : 1.5; c.stroke();
-            this.ellipse(x+r*.12,y+r*.16,r*.66,r*.55,pool.evolved ? '#c8872426' : '#dca03322');
-            this.ellipse(x-r*.26,y-r*.32,r*.3,r*.1,'#fff0b77d');
-            this.ellipse(x+r*.37,y+r*.24,r*.17,r*.055,'#ffe4a066');
-            c.lineWidth = 1;
-            for (const [dx,dy,size] of [[-.48,.18,.055],[.2,-.42,.07],[.48,-.12,.04]]) {
-                this.ellipse(x+r*dx,y+r*dy,r*size,r*size,'#ffe8a344','#c48c3b88',1);
-            }
-            if (age < .28) {
-                c.save(); c.globalAlpha *= (1 - age / .28) * .55;
-                c.beginPath(); c.arc(x, y, r * (.4 + easeOut(age / .28) * .5), 0, Math.PI * 2);
-                c.strokeStyle = '#efd295'; c.lineWidth = 3; c.stroke(); c.restore();
-            }
-            if (pool.evolved) {
-                const direction = Math.atan2(g.player.y - pool.y, g.player.x - pool.x);
-                c.save(); c.translate(x, y); c.rotate(direction); c.lineCap = 'round';
-                // Flow stays within each pool, aligned with its real movement toward the player.
-                for (let i = 0; i < 3; i++) {
-                    const flow = (age * .6 + i / 3) % 1, px = (flow - .5) * r;
-                    c.globalAlpha = Math.min(1, pool.life * 3) * Math.sin(flow * Math.PI) * .42;
-                    c.beginPath(); c.moveTo(px - r * .23, (i - 1) * r * .3);
-                    c.bezierCurveTo(px - r * .1, (i - 1) * r * .3 - 8, px + r * .1, (i - 1) * r * .3 + 8, px + r * .23, (i - 1) * r * .3);
-                    c.strokeStyle = '#f9dd91'; c.lineWidth = 3; c.stroke();
-                }
-                c.globalAlpha = Math.min(1, pool.life * 3) * .45;
-                for (let i = 0; i < 4; i++) {
-                    const a = i * Math.PI / 2 + .3, pulse = Math.sin(age * 3 + i) * .025;
-                    this.ellipse(Math.cos(a) * r * .84, Math.sin(a) * r * .84, r * (.06 + pulse), r * .035, '#f5d480');
-                }
-                c.restore();
-            }
-            c.restore();
-        }
+        this.honeyArt.draw(c, g, ox, oy);
+        const evolvedMamboCount = g.mamboWaves.filter(wave => wave.evolved).length;
         for (const wave of g.mamboWaves) {
             const age = g.time - wave.born, beat = .5 + .5 * Math.cos(age * Math.PI * 6);
             c.save(); c.beginPath(); c.rect(ANCHOR.x-wave.width/2,0,wave.width,H); c.clip();
             c.globalAlpha = Math.min(1, wave.life * 5);
-            c.fillStyle = wave.evolved ? '#b59acb14' : '#8ed6d510'; c.fillRect(ANCHOR.x-wave.width/2,0,wave.width,H);
-            this.line(ANCHOR.x-wave.width/2,0,ANCHOR.x-wave.width/2,H,'#ad8eba66',1.5);
-            this.line(ANCHOR.x+wave.width/2,0,ANCHOR.x+wave.width/2,H,'#90bda466',1.5);
             if (wave.evolved) {
-                for (let band = -1; band < Math.ceil(H / 120) + 1; band++) {
-                    const yy = band * 120 + (age * 105) % 120;
-                    for (let line = 0; line < 3; line++) {
-                        c.beginPath(); c.moveTo(ANCHOR.x-wave.width*.47, yy+line*7);
-                        c.quadraticCurveTo(ANCHOR.x, yy+line*7-12*beat, ANCHOR.x+wave.width*.47, yy+line*7);
-                        c.strokeStyle = '#b997c532'; c.lineWidth = 1.5; c.stroke();
-                    }
-                }
+                c.globalAlpha /= Math.max(1, evolvedMamboCount);
+                drawMamboStage(c, ANCHOR.x, wave.width, H, age);
+                c.restore(); continue;
             }
+            c.fillStyle = '#8ed6d510'; c.fillRect(ANCHOR.x-wave.width/2,0,wave.width,H);
+            this.line(ANCHOR.x-wave.width/2,0,ANCHOR.x-wave.width/2,H,'#90bda466',1.5);
+            this.line(ANCHOR.x+wave.width/2,0,ANCHOR.x+wave.width/2,H,'#90bda466',1.5);
             const count = Math.min(18, Math.ceil(H / 55));
             for (let i = 0; i < count; i++) {
                 const y = (i * H / count + age * 80) % H;
                 const x = ANCHOR.x + Math.sin(i * 2.4 + age * 3) * wave.width * .32;
                 c.save(); c.translate(x, y); c.rotate(Math.sin(age * 6 + i) * .14);
-                const squash = wave.evolved ? beat * .2 : beat * .07;
+                const squash = beat * .07;
                 c.scale(1 + squash, 1 - squash);
-                this.text(i % 2 ? '♪' : '♫', 0, 0, wave.evolved ? 21 : 16, ['#b08ac3','#75aa96','#cbb06a'][i%3], 'center'); c.restore();
+                this.text(i % 2 ? '♪' : '♫', 0, 0, 16, ['#77b8b0','#75aa96','#9acdb9'][i%3], 'center'); c.restore();
             }
             c.restore();
         }
@@ -1110,28 +1066,12 @@ export class Renderer {
         const c = this.c;
         for (const wind of g.tornadoes) {
             const x = wind.x + ox, y = wind.y + oy, r = wind.radius;
-            if (x + r < 0 || x - r > W || y + r < 0 || y - r > H) continue;
-            const age = g.time - wind.born;
+            // Include the rolling cap, orbiting debris and dissipating wisps in culling.
+            const margin = r * 1.4;
+            if (x + margin < 0 || x - margin > W || y + margin < 0 || y - margin > H) continue;
             c.save(); c.translate(x, y);
-            c.globalAlpha = Math.min(1, age * 8, wind.life * 4);
-            // Broad cap, narrow foot: translucent body leaves enemies visible through the funnel.
-            c.beginPath(); c.moveTo(-r * .88, -r * .52);
-            c.bezierCurveTo(-r * .65, -r * .12, -r * .32, r * .1, -r * .13, r * .67);
-            c.quadraticCurveTo(0, r * .83, r * .18, r * .62);
-            c.bezierCurveTo(r * .3, r * .12, r * .65, -r * .12, r * .88, -r * .52);
-            c.bezierCurveTo(r * .65, -r * .82, -r * .65, -r * .82, -r * .88, -r * .52);
-            c.fillStyle = wind.evolved ? '#eff9e878' : '#e1ecec66'; c.fill();
-            c.strokeStyle = wind.evolved ? '#fff3bd8c' : '#c7e1e18c'; c.lineWidth = 2; c.stroke();
-            const bands = wind.evolved ? 7 : 5;
-            for (let i = 0; i < bands; i++) {
-                const h = i / (bands - 1), width = r * (.17 + h * .71);
-                const cy = r * (.6 - h * 1.12), spin = age * 5.5 + i * 1.3;
-                c.beginPath(); c.ellipse(Math.sin(spin) * r * .035, cy, width, r * (.05 + h * .13), 0, spin, spin + Math.PI * 1.55);
-                c.strokeStyle = wind.evolved && i % 2 === 0 ? '#ffe0a5cc' : '#e8ffffbd';
-                c.lineWidth = (wind.evolved ? 3 : 2.5) + h; c.lineCap = 'round'; c.stroke();
-                c.beginPath(); c.ellipse(0, cy, width * .94, r * (.05 + h * .13), 0, spin + Math.PI, spin + Math.PI * 1.7);
-                c.strokeStyle = '#91ced28c'; c.lineWidth = 1.5; c.stroke();
-            }
+            const seed = wind.born + Math.atan2(wind.vy, wind.vx);
+            drawTornado(c, r, g.time - wind.born, wind.life, wind.evolved, seed);
             c.restore();
         }
     }
@@ -1158,21 +1098,9 @@ export class Renderer {
             const x = b.x + ox, y = b.y + oy;
             if (x < -45 || x > W + 45 || y < -45 || y > H + 45) continue;
             const angle = Math.atan2(b.vy, b.vx), age = g.time - b.born;
-            motionTail(c, x, y, angle, b.radius * 1.4, '#e4ca7b', b.evolved);
-            c.save(); c.translate(x, y); c.rotate(angle); c.scale(b.radius / 5, b.radius / 5);
-            if (b.evolved) {
-                c.save(); c.globalAlpha *= .4;
-                for (let i = 0; i < 2; i++) {
-                    c.beginPath(); c.moveTo(-8-i*7, -5); c.quadraticCurveTo(-4-i*7, 4, -13-i*7, 6);
-                    c.strokeStyle = '#e0be62'; c.lineWidth = 2; c.stroke();
-                }
-                c.restore();
-            }
-            // Wobble the fruit around its straight flight axis, never orbit around the player.
-            c.rotate(Math.sin(age * (b.evolved ? 19 : 11)) * (b.evolved ? .38 : .12));
-            c.beginPath(); c.moveTo(-5,-4); c.quadraticCurveTo(-4,5,6,2); c.quadraticCurveTo(1,9,-5,4); c.quadraticCurveTo(-8,0,-5,-4);
-            c.fillStyle = '#ebcb65'; c.fill(); c.strokeStyle = '#715b39'; c.lineWidth = 1.3; c.stroke();
-            this.line(-5,-4,-4,-6,'#71552c',1.5); c.restore();
+            c.save(); c.translate(x, y);
+            drawBananaFlight(c, b.radius, angle, age, Math.hypot(b.vx, b.vy), b.evolved);
+            c.restore();
         }
         for (const b of g.beans) {
             const x = b.x + ox, y = b.y + oy;
@@ -1409,7 +1337,7 @@ export class Renderer {
             this.text(ITEMS[character.initialWeapon].name, center, y + (portrait ? 161 : 194), 17, '#e9ead7', 'center');
             const lines = !REQUIRE_CHARACTER_INTERACTION ? ['自由使用']
                 : character.id === 'hakimi' ? ['初始解锁']
-                : character.id === 'banana-cat' ? ['开发视频', '点赞 · 投币 · 收藏']
+                : character.id === 'banana-cat' ? ['点赞·投币开发视频', '解锁香蕉猫']
                 : character.id === 'salary-cat' ? ['收藏开发视频', '解锁月薪猫'] : ['关注作者', '解锁呆猫'];
             lines.forEach((line, i) => this.text(line, center, y + (portrait ? 184 : 227) + i * 20, 14, '#aeba98', 'center'));
             if (REQUIRE_CHARACTER_INTERACTION && reward && !unlocked) {
@@ -1424,63 +1352,102 @@ export class Renderer {
         c.restore(); this.uiOffset = { x: 0, y: 0 }; this.uiScale = 1;
     }
     private abilityBar(g: Game) {
-        const width = 238, x = 16, y = 19;
+        const scale = this.hudScale, c = this.c;
+        const portrait = this.mobileUI && H > W;
+        const width = portrait ? 248 : 238, x = 0, y = 0;
+        c.save();
+        c.translate(portrait ? 12 : 16, portrait ? this.mobileHudTop : 19);
+        c.scale(scale, scale);
         this.box(x, y, width, 44, '#202a20', 8, '#566147');
         for (let slot = 0; slot < 5; slot++) {
-            const left = x + 8 + slot * 46, id = g.weapons[slot];
+            const left = x + 8 + slot * ((width - 8) / 5), id = g.weapons[slot];
             if (id === undefined) { this.box(left, y + 7, 30, 30, '#35432f', 6); continue; }
             this.icon(id, left, y + 7, 30, g.evolved[id]);
             this.text(g.evolved[id] ? '★' : String(g.levels[id]), left + 36, y + 30, 10, '#e9ead7', 'center');
         }
+        c.restore();
     }
     hud(g: Game) {
-        this.text(this.time(g.time), W / 2, 35, 27, '#303a2d', 'center', 800);
-        this.text('击败 ' + g.kills, W / 2, 63, 15, '#39442f', 'center');
+        const portrait = this.mobileUI && H > W;
+        const landscape = W >= H;
+        const scale = this.hudScale;
+        const width = (portrait ? 72 : 68) * scale, height = 40 * scale, gap = 8 * scale, right = portrait ? 12 : 24;
+        const top = this.mobileUI ? this.mobileHudTop : 21;
+        const timeY = portrait ? top + 44 * scale + 32 : 35;
+        this.text(this.time(g.time), W / 2, timeY, 27, '#303a2d', 'center', 800);
+        this.text('击败 ' + g.kills, W / 2, timeY + 28, 15, '#39442f', 'center');
         this.abilityBar(g);
-        const rankX = W - 170;
-        this.button(rankX, 20, 51, 29, '', 'leaderboard');
-        this.box(rankX + 12, 33, 8, 9, '#e9ead7', 1);
-        this.box(rankX + 22, 26, 8, 16, '#e9ead7', 1);
-        this.box(rankX + 32, 36, 8, 6, '#e9ead7', 1);
-        const settingsX = W - 114, giftX = W - 58;
-        this.button(settingsX, 20, 51, 29, '', 'settings');
         const canChoose = g.mode === 'ready' || g.mode === 'playing' || g.mode === 'paused';
-        if (canChoose) this.button(giftX, 20, 51, 29, '', 'characters');
-        else this.box(giftX, 20, 51, 29, '#35432f', 8);
-        const ink = '#e9ead7', c = this.c;
-        c.save(); c.globalAlpha = canChoose ? 1 : .35;
-        this.box(giftX+15, 31, 22, 13, '#d7a85f', 2);
-        this.box(giftX+13, 28, 26, 5, '#efd084', 1);
-        this.line(giftX+26,28,giftX+26,44,ink,3);
-        this.ellipse(giftX+22,26,4,3,'#d7a85f',ink,1.6);
-        this.ellipse(giftX+30,26,4,3,'#d7a85f',ink,1.6);
-        c.restore();
-        c.save(); c.translate(settingsX + 25.5, 34.5);
-        for (let i = 0; i < 8; i++) { c.rotate(Math.PI / 4); this.box(-2, -12, 4, 6, '#e9ead7', 1); }
-        this.ellipse(0, 0, 9, 9, '#e9ead7'); this.ellipse(0, 0, 4, 4, '#c1de7a'); c.restore();
+        const c = this.c, ink = '#e9ead7';
+        ['leaderboard', 'settings', 'characters'].forEach((action, i) => {
+            const x = landscape ? W - right - width : W - right - width * 3 - gap * 2 + i * (width + gap);
+            const y = landscape ? top + i * (height + gap) : top;
+            const enabled = action !== 'characters' || canChoose;
+            if (enabled) this.button(x, y, width, height, '', action);
+            else this.box(x, y, width, height, '#35432f', 8);
+            c.save(); c.translate(x + width / 2, y + height / 2); c.scale(1.1 * scale, 1.1 * scale);
+            c.globalAlpha = enabled ? 1 : .35;
+            if (action === 'leaderboard') {
+                this.box(-14, -2, 8, 11, ink, 1);
+                this.box(-4, -10, 8, 19, ink, 1);
+                this.box(6, 2, 8, 7, ink, 1);
+            } else if (action === 'settings') {
+                for (let j = 0; j < 8; j++) { c.rotate(Math.PI / 4); this.box(-2, -12, 4, 6, ink, 1); }
+                this.ellipse(0, 0, 9, 9, ink); this.ellipse(0, 0, 4, 4, '#c1de7a');
+            } else {
+                this.box(-11, -3, 22, 13, '#d7a85f', 2);
+                this.box(-13, -6, 26, 5, '#efd084', 1);
+                this.line(0, -6, 0, 10, ink, 3);
+                this.ellipse(-4, -8, 4, 3, '#d7a85f', ink, 1.6);
+                this.ellipse(4, -8, 4, 3, '#d7a85f', ink, 1.6);
+            }
+            c.restore();
+        });
     }
 
     backdrop() { this.c.fillStyle = '#1e261cc9'; this.c.fillRect(-this.uiOffset.x / this.uiScale, -this.uiOffset.y / this.uiScale, W / this.uiScale, H / this.uiScale); }
     panel(title: string, subtitle: string, body: () => void) { this.backdrop(); this.c.save(); this.c.globalAlpha = this.entrance(); this.box(316, 126, 545, 332, '#202a20', 18, '#566147'); this.text(title, 588, 183, 31, '#e9ead7', 'center', 800); this.text(subtitle, 588, 222, 13, '#aeba98', 'center'); body(); this.c.restore(); }
     choices(g: Game) {
         this.backdrop();
-        const width = 170, gap = 14, total = g.choices.length * width + (g.choices.length - 1) * gap, start = 588 - total / 2;
-        const center = 588;
-        this.c.save(); this.c.globalAlpha = this.entrance();
-        this.text(`等级 ${g.level}`, center, 140, 28, '#e9ead7', 'center', 800);
-        this.c.restore();
+        const portrait = H > W;
+        const width = portrait ? 520 : 210, height = portrait ? 172 : 260, gap = 18;
+        const count = g.choices.length;
+        const layoutW = portrait ? width : count * width + Math.max(0, count - 1) * gap;
+        const layoutH = 64 + (portrait ? count * height + Math.max(0, count - 1) * gap : height);
+        // Convert a physical screen gutter to game coordinates and leave room for the ability bar.
+        const screen = this.c.canvas.getBoundingClientRect();
+        const gutter = Math.max(24, 20 * W / Math.max(1, screen.width));
+        const top = Math.max(84, gutter), bottom = H - gutter;
+        const scale = Math.min(portrait ? 1.4 : 1.6, (W - gutter * 2) / layoutW, (bottom - top) / layoutH);
+        this.uiScale = scale;
+        this.uiOffset = { x: (W - layoutW * scale) / 2, y: top + (bottom - top - layoutH * scale) / 2 };
+        const c = this.c;
+        c.save(); c.translate(this.uiOffset.x, this.uiOffset.y); c.scale(scale, scale);
+        c.save(); c.globalAlpha = this.entrance();
+        this.text(`等级 ${g.level} · 选择一项升级`, layoutW / 2, 24, 26, '#e9ead7', 'center', 800);
+        c.restore();
         g.choices.forEach((id, i) => {
-            const x = start + i * (width + gap), item = ITEMS[id];
-            this.c.save(); this.c.globalAlpha = this.entrance(i * .055);
-            this.box(x, 180, width, 212, this.hover === 'pick:' + id ? '#414d36' : '#2c3829', 12, '#566147');
-            this.icon(id, x + 15, 200, 35, g.evolved[id]);
-            this.text(item.maxLevel === 0 ? '一次性 · 不可升级' : g.levels[id] ? `lv.${g.levels[id]} → lv.${g.levels[id] + 1}` : '新！', x + width - 12, 218, 12, item.color, 'right');
-            this.text(item.name, x + 18, 268, 20, '#e9ead7');
-            const lines = (item.upgrades?.[g.levels[id]] ?? item.desc).match(/.{1,12}/gu) ?? [];
-            lines.forEach((line, j) => this.text(line, x + 18, 305 + j * 18, 11, '#d3dbc4'));
-            this.c.restore();
-            this.buttons.push({ x: x * this.uiScale + this.uiOffset.x, y: 180 * this.uiScale + this.uiOffset.y, w: width * this.uiScale, h: 212 * this.uiScale, action: 'pick:' + id });
+            const x = portrait ? 0 : i * (width + gap), y = 64 + (portrait ? i * (height + gap) : 0);
+            const item = ITEMS[id];
+            c.save(); c.globalAlpha = this.entrance(i * .055);
+            this.box(x, y, width, height, this.hover === 'pick:' + id ? '#414d36' : '#2c3829', 12, '#566147');
+            this.icon(id, x + 18, y + 18, 44, g.evolved[id]);
+            this.text(item.maxLevel === 0 ? '一次性 · 不可升级' : g.levels[id] ? `lv.${g.levels[id]} → lv.${g.levels[id] + 1}` : '新！', x + width - 16, y + 40, 14, item.color, 'right');
+            this.text(item.name, x + (portrait ? 78 : 18), y + (portrait ? 42 : 94), 24, '#e9ead7');
+            const description = item.upgrades?.[g.levels[id]] ?? item.desc;
+            const lines: string[] = [];
+            let line = '';
+            c.font = '600 16px "PingFang SC","Microsoft YaHei",sans-serif';
+            for (const char of description) {
+                if (line && c.measureText(line + char).width > width - 36) { lines.push(line); line = ''; }
+                line += char;
+            }
+            if (line) lines.push(line);
+            lines.forEach((text, j) => this.text(text, x + 18, y + (portrait ? 88 : 132) + j * 23, 16, '#d3dbc4'));
+            c.restore();
+            this.buttons.push({ x: x * scale + this.uiOffset.x, y: y * scale + this.uiOffset.y, w: width * scale, h: height * scale, action: 'pick:' + id });
         });
+        c.restore(); this.uiOffset = { x: 0, y: 0 }; this.uiScale = 1;
     }
     private healthBar() {
         const x = ANCHOR.x - 28, y = ANCHOR.y + 13;

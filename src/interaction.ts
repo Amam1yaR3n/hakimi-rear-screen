@@ -1,12 +1,12 @@
 import type { RankItem, MyRank, Profile } from './leaderboard';
 import type { CharacterId } from './config';
 export const AUTHOR_ID = '137429365';
-export const VIDEO_ID = 'BV13Se16TE6Q';
+export const VIDEO_ID = 'BV1o3hd6cEx8';
 // Missing salary permission in older callers is treated as locked when gating is enabled.
 // Legacy internal reward key `hite` still represents following the author, now unlocking Dai cat.
 export type Entitlements = { banana: boolean; hite: boolean; salary?: boolean };
-// Set to true to restore interaction requirements for characters and their weapons.
-export const REQUIRE_CHARACTER_INTERACTION = false;
+// Characters and their weapons require verified interaction entitlements.
+export const REQUIRE_CHARACTER_INTERACTION = true;
 export const lockedEntitlements = (): Entitlements => ({ banana: false, hite: false, salary: false });
 export function canUseCharacter(id: CharacterId, access: Entitlements) {
     if (!REQUIRE_CHARACTER_INTERACTION) return true;
@@ -83,7 +83,7 @@ export class Interaction {
                     const item = response.items?.find(item => item.bvid === VIDEO_ID);
                     if (!item || item.status !== 'ok') throw new Error(item?.status ?? response.status ?? 'invalid_response');
                     salaryUnlocked = item.favorited === true;
-                    unlocked = item.liked === true && item.coinCount >= 1 && item.favorited === true;
+                    unlocked = item.liked === true && item.coinCount >= 1;
                 } else {
                     const response = await bounded(sdk.getAuthorRelation());
                     if (response.status !== 'ok' || typeof response.data?.isFollowing !== 'boolean') throw new Error(response.status);

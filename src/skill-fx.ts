@@ -12,6 +12,7 @@ export type SkillEvent = {
     second?: boolean;
     amount?: number;
     silent?: boolean;
+    shatter?: boolean;
 };
 export const FX_INK = '#354136';
 export const easeOut = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
@@ -50,7 +51,7 @@ export class SkillEffects {
     reset() { this.marks = []; this.last.clear(); }
     receive(x: number, y: number, event: SkillEvent) {
         // Coalesce crowded contacts per material and spatial cell. Casts and real heals win over debris.
-        const key = `${event.id}:${event.phase}:${!!event.critical}:${Math.floor(x / 60)}:${Math.floor(y / 60)}`;
+        const key = `${event.id}:${event.phase}:${!!event.critical}:${!!event.shatter}:${Math.floor(x / 60)}:${Math.floor(y / 60)}`;
         const gap = event.phase === 'hit' ? (event.critical ? .08 : .12) : event.phase === 'heal' ? .12 : .035;
         if (event.time - (this.last.get(key) ?? -Infinity) < gap) return;
         this.last.set(key, event.time);
@@ -58,7 +59,7 @@ export class SkillEffects {
             for (const [k, time] of this.last) if (event.time - time > 1) this.last.delete(k);
             while (this.last.size > 256) this.last.delete(this.last.keys().next().value!);
         }
-        const duration = event.phase === 'heal' ? .42 : event.phase === 'collect' ? .5 : event.phase === 'impact' ? .28 : event.critical ? .26 : .2;
+        const duration = event.phase === 'hit' && event.id === ID.gum && event.evolved ? .3 : event.phase === 'heal' ? .42 : event.phase === 'collect' ? .5 : event.phase === 'impact' ? .28 : event.critical ? .26 : .2;
         if (this.marks.length >= 96) {
             const disposable = this.marks.findIndex(m => m.event.phase === 'hit' && !m.event.critical);
             if (disposable >= 0) this.marks.splice(disposable, 1);
@@ -77,8 +78,21 @@ export class SkillEffects {
             c.save(); c.globalAlpha = Math.min(1, (1 - p) * 2);
             if (e.phase === 'heal') {
                 const travel = easeOut(p);
+                if (e.id === ID.aura) {
+                    // Only emitted when HP really increases; three fine golden threads converge.
+                    for (let i = -1; i <= 1; i++) {
+                        c.beginPath();
+                        for (let j = 0; j <= 10; j++) {
+                            const t = Math.max(0, p - .16 + j * .016), f = easeOut(t);
+                            const px = m.x + ox + (player.x - m.x) * f + Math.sin(t * Math.PI) * i * 14;
+                            const py = m.y + oy + (player.y - m.y) * f - Math.sin(t * Math.PI) * (18 + i * 7);
+                            if (!j) c.moveTo(px, py); else c.lineTo(px, py);
+                        }
+                        c.strokeStyle = i === 0 ? '#fff0bf' : '#e8c371'; c.lineWidth = i === 0 ? 2 : 1.2; c.stroke();
+                    }
+                }
                 x += (player.x - m.x) * travel; y += (player.y - m.y) * travel - Math.sin(p * Math.PI) * 18;
-                c.translate(x, y); impactFlower(c, 3 + Math.sin(p * Math.PI) * 2, '#d9e7a6', 4);
+                c.translate(x, y); impactFlower(c, 3 + Math.sin(p * Math.PI) * 2, e.id === ID.aura ? '#f6dfa0' : '#d9e7a6', 4);
             } else if (e.phase === 'collect') {
                 c.translate(player.x + ox, player.y + oy); c.globalAlpha *= .65;
                 for (let i = 0; i < 8; i++) {
@@ -88,8 +102,41 @@ export class SkillEffects {
                 }
             } else {
                 c.translate(x, y); c.rotate(e.angle ?? 0);
-                if (e.id === ID.dart) {
-                    const tint = e.evolved ? '#ffe2a0' : '#c7d7df';
+                if (e.id === ID.banana) {
+                    c.lineCap = 'round';
+                    if (e.phase === 'cast') {
+                        // A brief throwing sweep in front of the cat, never a damage area.
+                        c.translate(9, 0); c.globalAlpha *= .65;
+                        c.beginPath(); c.ellipse(0, 0, 10 + easeOut(p) * 6, 7, 0, -.9, 1.2);
+                        c.strokeStyle = e.evolved ? '#f6d35f' : '#e8cc7b'; c.lineWidth = 2; c.stroke();
+                    } else if (e.phase === 'hit') {
+                        const burst = !!e.shatter, travel = easeOut(p);
+                        if (burst) {
+                            c.save(); c.scale(1, .55);
+                            impactFlower(c, (e.evolved ? 13 : 10) * (1 - p * .5), '#f5e4a4', 5);
+                            c.restore();
+                        }
+                        if (e.evolved) {
+                            c.beginPath(); c.ellipse(3 + travel * 7, 0, 5, burst ? 13 : 7, 0, -1.2, 1.2);
+                            c.strokeStyle = '#f9ce53'; c.lineWidth = burst ? 2.5 : 1.5; c.stroke();
+                        }
+                        const count = burst ? (e.evolved ? 5 : 4) : 2;
+                        for (let i = 0; i < count; i++) {
+                            const a = (i - (count - 1) / 2) * .65;
+                            const distance = (burst ? 8 : 4) + travel * (burst ? 15 : 8);
+                            c.save(); c.translate(Math.cos(a) * distance, Math.sin(a) * distance + p * p * 7);
+                            c.rotate(i * 2.4 + p * 5); c.fillStyle = '#f6e6ad';
+                            c.strokeStyle = '#a57a37'; c.lineWidth = 1;
+                            c.beginPath();
+                            if (burst && i % 2 === 0) {
+                                c.moveTo(-4, -2); c.quadraticCurveTo(0, 3, 4, -2);
+                                c.quadraticCurveTo(1, 6, -4, -2); c.fillStyle = '#edc64b';
+                            } else c.ellipse(0, 0, burst ? 3 : 2, 1.5, 0, 0, Math.PI * 2);
+                            c.fill(); c.stroke(); c.restore();
+                        }
+                    }
+                } else if (e.id === ID.dart) {
+                    const tint = e.evolved ? '#e1edf4' : '#c7d7df';
                     c.strokeStyle = tint; c.lineCap = 'round';
                     if (e.phase === 'turn') {
                         // Open curved flashes communicate the reversal without an explosion ring.
@@ -103,11 +150,12 @@ export class SkillEffects {
                             c.beginPath(); c.moveTo(4, side * 5); c.lineTo(15 + easeOut(p) * 9, side * 2); c.stroke();
                         }
                     } else {
-                        // Compact metal contact streaks; the critical version is longer and gold.
+                        // Silver contact streaks; critical hits add one small champagne accent.
                         c.rotate(.65); c.lineWidth = e.critical ? 2.6 : 1.5;
                         const reach = (e.critical ? 20 : 10) * (1 - p * .45);
                         for (let i = 0; i < (e.critical ? 4 : 3); i++) {
                             c.rotate(Math.PI * 2 / (e.critical ? 4 : 3));
+                            c.strokeStyle = e.critical && i === 0 ? '#d6bd87' : tint;
                             c.beginPath(); c.moveTo(3 + p * 5, 0); c.lineTo(reach + p * 5, 0); c.stroke();
                         }
                     }
@@ -145,14 +193,23 @@ export class SkillEffects {
                         strokePath(c, '#f5d4a2', 3);
                     }
                 } else {
-                    if (e.id === ID.gum) {
+                    if (e.id === ID.gum && e.evolved) {
+                        const stretch = Math.sin(p * Math.PI), reach = 6 + stretch * 15;
+                        c.beginPath(); c.moveTo(-reach, -3);
+                        c.bezierCurveTo(-3, -2 - stretch * 5, 3, 3 + stretch * 5, reach, 2);
+                        c.strokeStyle = '#f8badf'; c.lineWidth = 3 - stretch; c.lineCap = 'round'; c.stroke();
+                        for (const side of [-1, 1]) {
+                            c.beginPath(); c.ellipse(side * reach, side * 2, 3, 4, 0, 0, Math.PI * 2);
+                            c.fillStyle = '#efa0cba6'; c.fill(); c.strokeStyle = '#fff0f5'; c.lineWidth = 1; c.stroke();
+                        }
+                    } else if (e.id === ID.gum) {
                         c.beginPath(); c.moveTo(-9, 3); c.quadraticCurveTo(0, -10 * (1 - p), 10 + p * 8, 3); strokePath(c, '#e8aec9', 2);
                     } else if (e.id === ID.hiss) {
                         c.beginPath(); c.arc(-4, 0, 7 + p * 9, -.8, .8); strokePath(c, '#c7e9d6', 2);
                     } else if (e.id !== ID.tornado && e.id !== ID.aura && e.id !== ID.mambo && e.id !== ID.honey) {
                         impactFlower(c, (e.evolved ? 10 : 7) * (1 - p * .6), color, e.id === ID.bean ? 5 : 4);
                     }
-                    const count = e.evolved ? 4 : 2;
+                    const count = e.id === ID.gum && e.evolved ? 0 : e.evolved ? 4 : 2;
                     for (let i = 0; i < count; i++) {
                         const a = i * 2.4 + e.id, r = 5 + easeOut(p) * (e.id === ID.truck ? 21 : 12);
                         c.save(); c.translate(Math.cos(a) * r, Math.sin(a) * r + p * p * 7); c.rotate(a + p);

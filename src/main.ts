@@ -20,6 +20,8 @@ render.laughLevel = (id, delay) => sound.laughLevel(id, delay);
 let best = 0;
 try {
     best = Number(localStorage.getItem('hakimi.best')) || 0;
+    const musicVolume = localStorage.getItem('hakimi.musicVolume');
+    if (musicVolume !== null) sound.music.setVolume(Number(musicVolume));
     const volume = localStorage.getItem('hakimi.volume');
     sound.setVolume(volume !== null && Number.isFinite(Number(volume)) ? Number(volume) : localStorage.getItem('hakimi.muted') === 'true' ? 0 : 1);
 }
@@ -67,11 +69,11 @@ async function action(id: string) {
     sound.play(id.endsWith(':close') || id === 'resume' ? 'uiBack' : 'ui');
     if (id === 'leaderboard' && (game.mode === 'ready' || game.mode === 'playing' || game.mode === 'paused')) {
         rankReturnMode = game.mode;
-        if (game.mode !== 'ready' && !game.debugUsed) render.leaderboard.record(game.kills);
+        if (game.mode !== 'ready') render.leaderboard.record(game.kills);
         game.mode = 'leaderboard'; input.keys.clear(); render.resetRank();
-        void render.leaderboard.refresh(!game.debugUsed); return;
+        void render.leaderboard.refresh(true); return;
     }
-    if (id === 'leaderboard:retry' && game.mode === 'leaderboard') { void render.leaderboard.refresh(!game.debugUsed); return; }
+    if (id === 'leaderboard:retry' && game.mode === 'leaderboard') { void render.leaderboard.refresh(true); return; }
     if (id === 'leaderboard:close' && game.mode === 'leaderboard') {
         if (rankDrag && canvas.hasPointerCapture(rankDrag.id)) canvas.releasePointerCapture(rankDrag.id);
         rankDrag = undefined; input.keys.clear(); input.reset();
@@ -151,13 +153,17 @@ async function action(id: string) {
     }
 }
 function point(e: { clientX: number; clientY: number }) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-let volumeDrag: number | undefined;
+let volumeDrag: { id: number; kind: 'effects' | 'music' } | undefined;
 const movementPointers = new Set<number>();
-function setVolumeAt(x: number) {
-    const track = render.volumeTrack;
-    sound.unlock(); sound.setVolume((x - track.x) / track.w); render.volume = sound.volume;
-    try { localStorage.setItem('hakimi.volume', String(sound.volume)); } catch { }
+function setVolumeAt(x: number, kind = render.selectedVolume) {
+    const track = render.volumeTracks.find(track => track.kind === kind)!;
+    sound.unlock(); render.selectedVolume = kind;
+    if (kind === 'music') sound.music.setVolume((x - track.x) / track.w);
+    else sound.setVolume((x - track.x) / track.w);
+    render.volume = sound.volume; render.musicVolume = sound.music.volume;
+    try { localStorage.setItem(kind === 'music' ? 'hakimi.musicVolume' : 'hakimi.volume', String(kind === 'music' ? sound.music.volume : sound.volume)); } catch { }
 }
+
 let rankDrag: { id: number; lastY: number } | undefined;
 let detailsDrag: { id: number; lastY: number } | undefined;
 const buttonAt = (p: { x: number; y: number }) => render.buttons.find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
@@ -165,7 +171,7 @@ canvas.addEventListener('pointermove', e => {
     const p = point(e);
     if (rankDrag?.id === e.pointerId && game.mode === 'leaderboard') { render.scrollRank(rankDrag.lastY - p.y); rankDrag.lastY = p.y; return; }
     if (input.joystick?.id === e.pointerId) { input.move(e.pointerId, p.x, p.y); return; }
-    if (volumeDrag === e.pointerId && game.mode === 'settings') { setVolumeAt(p.x); return; }
+    if (volumeDrag?.id === e.pointerId && game.mode === 'settings') { setVolumeAt(p.x, volumeDrag.kind); return; }
     if (detailsDrag?.id === e.pointerId && game.mode === 'details') {
         render.scrollDetails(detailsDrag.lastY - p.y);
         detailsDrag.lastY = p.y;
@@ -180,9 +186,9 @@ canvas.addEventListener('pointerdown', e => {
     if (game.mode === 'leaderboard' && render.rankContains(p.x, p.y) && !buttonAt(p)) {
         rankDrag = { id: e.pointerId, lastY: p.y }; canvas.setPointerCapture(e.pointerId); render.pressed = ''; return;
     }
-    const track = render.volumeTrack;
-    if (game.mode === 'settings' && p.x >= track.x - 16 && p.x <= track.x + track.w + 16 && p.y >= track.y && p.y <= track.y + track.h) {
-        volumeDrag = e.pointerId; canvas.setPointerCapture(e.pointerId); render.pressed = ''; setVolumeAt(p.x); return;
+    const track = render.volumeTracks.find(t => p.x >= t.x - 16 && p.x <= t.x + t.w + 16 && p.y >= t.y && p.y <= t.y + t.h);
+    if (!volumeDrag && track && game.mode === 'settings' && p.x >= track.x - 16 && p.x <= track.x + track.w + 16 && p.y >= track.y && p.y <= track.y + track.h) {
+        volumeDrag = { id: e.pointerId, kind: track.kind }; canvas.setPointerCapture(e.pointerId); render.pressed = ''; setVolumeAt(p.x, track.kind); return;
     }
     if (game.mode === 'details' && render.detailsContains(p.x, p.y) && !detailsDrag) {
         detailsDrag = { id: e.pointerId, lastY: p.y };
@@ -201,7 +207,7 @@ const cancelPointer = (e: PointerEvent) => {
     if (rankDrag?.id === e.pointerId) rankDrag = undefined;
     movementPointers.delete(e.pointerId);
     input.end(e.pointerId);
-    if (volumeDrag === e.pointerId) volumeDrag = undefined;
+    if (volumeDrag?.id === e.pointerId) volumeDrag = undefined;
     if (detailsDrag?.id === e.pointerId) detailsDrag = undefined;
     render.pressed = '';
 };
@@ -215,8 +221,8 @@ canvas.addEventListener('pointerup', e => {
         if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
         render.pressed = ''; return;
     }
-    if (volumeDrag === e.pointerId) {
-        setVolumeAt(point(e).x); volumeDrag = undefined;
+    if (volumeDrag?.id === e.pointerId) {
+        setVolumeAt(point(e).x, volumeDrag.kind); volumeDrag = undefined;
         if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
         render.pressed = ''; return;
     }
@@ -248,15 +254,6 @@ canvas.addEventListener('wheel', e => {
     render.scrollDetails(e.deltaY * scale);
 }, { passive: false });
 window.addEventListener('keydown', e => {
-    if (game.mode === 'playing' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !e.isComposing) {
-        const key = e.key.toLowerCase();
-        if (key === 'q' || key === 'e') {
-            e.preventDefault();
-            if (key === 'q') game.debugLevelUp();
-            else game.debugAdvanceTime();
-            return;
-        }
-    }
     if (game.mode === 'leaderboard') {
         input.keys.clear();
         const delta = e.key === 'ArrowDown' ? 36 : e.key === 'ArrowUp' ? -36 : e.key === 'PageDown' ? 280 : e.key === 'PageUp' ? -280 : e.key === 'Home' ? -Infinity : e.key === 'End' ? Infinity : undefined;
@@ -267,9 +264,13 @@ window.addEventListener('keydown', e => {
     if (game.mode === 'settings') {
         input.keys.clear();
         if (e.key === 'Escape') { e.preventDefault(); void action('settings:close'); }
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Tab') {
+            e.preventDefault(); render.selectedVolume = render.selectedVolume === 'effects' ? 'music' : 'effects';
+        }
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault(); const track = render.volumeTrack;
-            setVolumeAt(track.x + track.w * (sound.volume + (e.key === 'ArrowRight' ? .05 : -.05)));
+            e.preventDefault(); const track = render.volumeTracks.find(t => t.kind === render.selectedVolume)!;
+            const value = render.selectedVolume === 'music' ? sound.music.volume : sound.volume;
+            setVolumeAt(track.x + track.w * (value + (e.key === 'ArrowRight' ? .05 : -.05)));
         }
         return;
     }
@@ -291,7 +292,9 @@ window.addEventListener('keydown', e => {
     else if (game.mode === 'paused' || game.mode === 'details')
         void action('resume');
 } });
+sound.music.setPaused(document.hidden);
 document.addEventListener('visibilitychange', () => {
+    sound.music.setPaused(document.hidden);
     if (document.hidden) input.reset();
     if (document.hidden && game.mode === 'playing') game.mode = 'paused';
     if (!document.hidden) void render.interaction.refresh(true);
@@ -307,15 +310,15 @@ function frame(now: number) { const elapsed = Math.min(.1, (now - previous) / 10
     accumulator -= 1 / 60;
 } if (game.mode === 'over' && !deathSubmitted) {
     deathSubmitted = true;
-    if (!game.debugUsed) { render.leaderboard.record(game.kills); void render.leaderboard.submit(); }
-} if (game.mode === 'over' && !game.debugUsed && game.time > best) {
+    render.leaderboard.record(game.kills); void render.leaderboard.submit();
+} if (game.mode === 'over' && game.time > best) {
     best = game.time;
     render.best = best;
     try {
         localStorage.setItem('hakimi.best', String(best));
     }
     catch { }
-} render.volume = sound.volume; render.muted = sound.muted; render.draw(game, elapsed); if (game.mode === 'playing') render.drawJoystick(input.joystick); requestAnimationFrame(frame); }
+} render.musicVolume = sound.music.volume; render.volume = sound.volume; render.muted = sound.muted; render.draw(game, elapsed); if (game.mode === 'playing') render.drawJoystick(input.joystick); requestAnimationFrame(frame); }
 requestAnimationFrame(frame);
 // Readable development hook for deterministic browser verification; omitted in production.
 if (import.meta.env.DEV)

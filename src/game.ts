@@ -70,7 +70,7 @@ export type Tornado = {
     born: number; x: number; y: number; vx: number; vy: number;
     life: number; radius: number; damage: number; evolved: boolean; hits: Map<number, number>;
 };
-export type HoneyPool = { born: number; x: number; y: number; fall: number; fallOffsetX?: number; life: number; radius: number; initialRadius: number; damage: number; evolved: boolean; speed: number; hits: Map<number, number> };
+export type HoneyPool = { born: number; x: number; y: number; fall: number; fallOffsetX?: number; life: number; radius: number; initialRadius: number; damage: number; evolved: boolean; speed: number; growth?: number; hits: Map<number, number> };
 export type MamboWave = { born: number; life: number; width: number; damage: number; evolved: boolean; hits: Map<number, number> };
 export const CHICKEN_IMPACT = .18, CHICKEN_DURATION = .45;
 export const SLASH_DURATION = .32;
@@ -134,10 +134,10 @@ export class Game {
     }
     closeCharacters() { if (this.mode === 'characters') this.mode = this.characterReturnMode; }
     time = 0;
-    debugUsed = false;
     player = { x: 0, y: 0, hp: 100 };
     readonly forest = new Forest();
     playerAnimation = { phase: 0, motion: 0, lean: 0, formMix: 0 };
+    characterAction = { id: -1, startedAt: -Infinity };
     private moveEnemy(e: Enemy, dx: number, dy: number) {
         this.forest.move(e, dx, dy, e.r * ENEMY_BODY_SCALE);
     }
@@ -166,6 +166,8 @@ export class Game {
     honeyPools: HoneyPool[] = [];
     mamboWaves: MamboWave[] = [];
     honeyAngle = 0;
+    /** Presentation timestamp for the actual aura damage cadence. */
+    auraPulseAt = -Infinity;
     chicken: { age: number; evolved: boolean; settled: boolean } | null = null;
     bombFlash = 0;
     spinosaurusUntil = 0;
@@ -201,8 +203,8 @@ export class Game {
     private skillEvent(id: number, phase: SkillEvent['phase'], x = this.player.x, y = this.player.y, details: Partial<SkillEvent> = {}) {
         this.onEffect('skill', x, y, { id, phase, evolved: this.evolved[id], time: this.time, ...details });
     }
-    private skillDamage(e: Enemy, n: number, id: number, evolved = this.evolved[id], critical = false, angle = 0) {
-        this.damage(e, n, true, 1, 'ordinary', { id, evolved, critical, angle });
+    private skillDamage(e: Enemy, n: number, id: number, evolved = this.evolved[id], critical = false, angle = 0, shatter = false) {
+        this.damage(e, n, true, 1, 'ordinary', { id, evolved, critical, angle, shatter });
     }
     private skillHeal(id: number, amount: number, x: number, y: number) {
         const before = this.player.hp;
@@ -326,6 +328,7 @@ export class Game {
         if (!target) return false;
         const s = this.tornadoStats, evolved = this.evolved[ID.tornado];
         const aim = Math.atan2(target.y - this.player.y, target.x - this.player.x);
+        this.characterAction = { id: ID.tornado, startedAt: this.time };
         this.skillEvent(ID.tornado, 'cast', this.player.x, this.player.y, { angle: aim });
         for (let i = 0; i < s.count; i++) {
             const angle = aim + (i - (s.count - 1) / 2) * Math.PI / 12;
@@ -359,7 +362,8 @@ export class Game {
             interval: 5 * this.cooldown,
             life: (e ? 4 : 2 + .5 * Number(l >= 3) + .5 * Number(l >= 5)) * this.duration,
             radius: (e ? 56 : 28 * (1 + .2 * (Number(l >= 2) + Number(l >= 4) + Number(l >= 6) + Number(l >= 8)))) * this.attackRange,
-            speed: e ? 1 + this.levels[ID.projectileSpeed] * .1 + this.levels[ID.move] * .1 : 0 };
+            speed: e ? 1 : 0,
+            growth: e ? 1 + this.levels[ID.projectileSpeed] * .1 + this.levels[ID.move] * .1 : 0 };
     }
     get mamboStats() {
         const l = this.levels[ID.mambo], e = this.evolved[ID.mambo], stages = Number(l >= 3) + Number(l >= 5) + Number(l >= 7);
@@ -382,7 +386,7 @@ export class Game {
             const target = s.count < 4 && i === 0 ? this.nearestEnemy() : undefined;
             const angle = this.honeyAngle; this.honeyAngle = (angle + Math.PI * 2 / Math.max(4, s.count)) % (Math.PI * 2);
             this.honeyPools.push({ born: this.time, x: target?.x ?? this.player.x + Math.cos(angle) * 140, y: target?.y ?? this.player.y + Math.sin(angle) * 140,
-                fall: .35, fallOffsetX: (Math.floor(this.rng() * 3) - 1) * 120, life: s.life, radius: s.radius, initialRadius: s.radius, damage: s.damage, evolved, speed: s.speed, hits: new Map() });
+                fall: .35, fallOffsetX: (Math.floor(this.rng() * 3) - 1) * 120, life: s.life, radius: s.radius, initialRadius: s.radius, damage: s.damage, evolved, speed: s.speed, growth: s.growth, hits: new Map() });
             const cap = this.evolved[ID.honey] ? 30 : 20;
             if (this.honeyPools.length > cap) this.honeyPools.shift();
         });
@@ -398,7 +402,7 @@ export class Game {
                 return { e, t, distance: Math.hypot(e.x - x - dx * t, e.y - y - dy * t) };
             }).filter(h => h.distance <= h.e.r + bean.radius).sort((a, b) => a.t - b.t);
             for (const { e } of hits) {
-                bean.hit.add(e.uid); this.skillDamage(e, bean.damage, bean.id, bean.evolved, false, Math.atan2(bean.vy, bean.vx));
+                bean.hit.add(e.uid); this.skillDamage(e, bean.damage, bean.id, bean.evolved, false, Math.atan2(bean.vy, bean.vx), bean.id === ID.banana && bean.pierce === 1);
                 if (--bean.pierce === 0) { bean.life = 0; break; }
             }
         }
@@ -411,9 +415,9 @@ export class Game {
             if (pool.evolved) {
                 const dx = this.player.x - pool.x, dy = this.player.y - pool.y, distance = Math.hypot(dx, dy);
                 if (distance > 0) {
-                    const travel = Math.min(distance, 35 * pool.speed * step);
+                    const travel = Math.min(distance, 35 * step);
                     pool.x += dx / distance * travel; pool.y += dy / distance * travel;
-                    pool.radius = Math.min(pool.initialRadius * 2, pool.radius + pool.initialRadius * .25 * pool.speed * (travel / (35 * pool.speed)));
+                    pool.radius = Math.min(pool.initialRadius * 2, pool.radius + pool.initialRadius * .25 * (pool.growth ?? pool.speed) * (travel / 35));
                 }
             }
             for (const [uid, until] of pool.hits) if (until <= this.time + 1e-9) pool.hits.delete(uid);
@@ -475,17 +479,6 @@ export class Game {
         if (ITEMS[id].maxLevel) this.levels[id]++;
         if (id === ID.chicken) this.triggerChicken();
         if (id === ID.health) this.player.hp += 20;
-    }
-    debugLevelUp() {
-        if (this.mode !== 'playing') return;
-        this.debugUsed = true;
-        this.xp += this.need;
-        this.checkLevel();
-    }
-    debugAdvanceTime() {
-        if (this.mode !== 'playing') return;
-        this.debugUsed = true;
-        this.time += 60;
     }
     checkLevel() { if (this.mode !== 'playing')
         return; if (this.xp >= this.need) {
@@ -659,7 +652,7 @@ export class Game {
             }
         }
     }
-    damage(e: Enemy, n: number, rewards = true, riceMultiplier = 1, source: 'ordinary' | 'fullscreen' = 'ordinary', skill?: Pick<SkillEvent, 'id' | 'evolved' | 'critical' | 'angle'>) { if (!e.alive || (enemyIsAirborne(e) && source !== 'fullscreen'))
+    damage(e: Enemy, n: number, rewards = true, riceMultiplier = 1, source: 'ordinary' | 'fullscreen' = 'ordinary', skill?: Pick<SkillEvent, 'id' | 'evolved' | 'critical' | 'angle' | 'shatter'>) { if (!e.alive || (enemyIsAirborne(e) && source !== 'fullscreen'))
         return;
         const position = enemyDamagePosition(e);
         if (skill) this.weaponDamage[skill.id] += Math.min(Math.max(0, e.hp), n);
@@ -844,6 +837,7 @@ export class Game {
             }
         }
         if (this.levels[ID.aura] && this.cd[ID.aura] <= 0) {
+            this.auraPulseAt = this.time;
             const targets = this.grid.query(this.player.x, this.player.y, this.auraRange);
             for (const e of targets) this.skillDamage(e, this.auraDamage, ID.aura);
             if (this.evolved[ID.aura] && targets.length) this.skillHeal(ID.aura, 1.5, targets[0].x, targets[0].y);
@@ -915,7 +909,7 @@ export class Game {
         if (id === ID.revive) return this.reviveUsed ? '已消耗 · 本局不再获得' : '半血复活一次 · 三秒无敌';
         const passive: Record<number, string> = {
             [ID.range]: `攻击范围（叮咚鸡除外） +${l * 10}%`, [ID.cooldown]: `攻击冷却 −${l * 8}%`, [ID.recovery]: `每秒恢复 ${fmt(l * .35)} 生命`, [ID.health]: `最大生命 +${l * 20}`,
-            [ID.attack]: `伤害（叮咚鸡除外） +${l * 10}%`, [ID.amount]: `攻击数量 +${l}（光环、大运、叮咚鸡、曼波除外）`, [ID.move]: `移动速度 / 蜂蜜海移动与成长 +${l * 10}%`, [ID.xp]: `经验获取 +${l * 10}%`, [ID.pickup]: `吸取范围 +${l * 20}%`, [ID.duration]: `糖块 / 卡车 / 猫耳 / 蜂蜜 / 曼波 / 龙卷风持续 +${l * 10}%`, [ID.projectileSpeed]: `糖块转速 / 卡车车速 / 猫耳速度 / 绿豆、香蕉、手里剑、龙卷风速度 / 蜂蜜海移动与成长 +${l * 10}%`,
+            [ID.attack]: `伤害（叮咚鸡除外） +${l * 10}%`, [ID.amount]: `攻击数量 +${l}（光环、大运、叮咚鸡、曼波除外）`, [ID.move]: `移动速度 / 哈基蜜海成长 +${l * 10}%`, [ID.xp]: `经验获取 +${l * 10}%`, [ID.pickup]: `吸取范围 +${l * 20}%`, [ID.duration]: `糖块 / 卡车 / 猫耳 / 哈基蜜 / 曼波 / 龙卷风持续 +${l * 10}%`, [ID.projectileSpeed]: `糖块转速 / 卡车车速 / 猫耳速度 / 绿豆、香蕉、手里剑、龙卷风速度 / 哈基蜜海成长 +${l * 10}%`,
         };
         if (id === ID.luck) return `道具掉率 +${l * 20}% · 三项/五项宝箱 ${25 + l * 3}%/${5 + l}% · 双倍经验球 ${l * 5}% · 天堂手里剑暴击率 ${fmt(20 * (1 + .2 * l))}%`;
         if (ITEMS[id].kind === 'passive') return passive[id];
@@ -923,7 +917,7 @@ export class Game {
         if (id === ID.dart) { const s = this.dartStats; return `最近敌人瞄准 · ${s.count}枚/批 · 伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 初速${fmt(s.speed)} · 半径${fmt(s.radius)} · 0.55秒折返，沿原轴线飞向身后，不追踪 · 无限穿透，同敌每0.5秒可重击 · 寿命3秒，持续时间无效 · ${this.evolved[id] ? `暴击率${fmt(s.critChance * 100)}%，2倍伤害，幸运可提高；无击退` : '命中击退；进化为金色天堂手里剑，强化单发并可暴击'}`; }
         if (id === ID.banana) { const s = this.bananaStats; return `朝最后移动方向 · ${s.count}枚/批 · 伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 每枚命中${s.pierce}敌 · 速度${fmt(s.speed)} · 半径${fmt(s.radius)} · 寿命3秒 · 持续时间无效`; }
         if (id === ID.bean) { const s = this.beanStats; return `${s.count}颗/批 · 伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 每颗命中${s.pierce}敌 · 速度${fmt(s.speed)} · 半径${fmt(s.radius)} · 寿命3秒 · 持续时间无效`; }
-        if (id === ID.honey) { const s = this.honeyStats; return `${s.count}罐/批 · 每0.5秒伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 持续${fmt(s.life)}秒 · 半径${fmt(s.radius)} · ${this.evolved[id] ? '向角色汇聚并扩大至两倍；子弹速度、移动速度增强成长' : '固定地面；子弹速度、移动速度无效'} · 无减速；吸取范围不影响蜂蜜池`; }
+        if (id === ID.honey) { const s = this.honeyStats; return `${s.count}罐/批 · 每0.5秒伤害${fmt(s.damage)} · 间隔${fmt(s.interval)}秒 · 持续${fmt(s.life)}秒 · 半径${fmt(s.radius)} · ${this.evolved[id] ? '向角色汇聚并扩大至两倍；移动速度固定35；子弹速度、玩家移速仅增强成长' : '固定地面；子弹速度、移动速度无效'} · 无减速；吸取范围不影响哈基蜜池`; }
         if (id === ID.mambo) { const s = this.mamboStats; return `每1秒伤害${fmt(s.damage)} · 宽度${fmt(s.width)} · 持续${fmt(s.life)}秒 · 间隔${fmt(s.interval)}秒 · ${this.evolved[id] ? '减速50%持续2秒，刷新不叠加；' : ''}数量、子弹速度无效`; }
         if (id === ID.ear) { const s = this.earStats; return `${s.count} 枚${this.evolved[id] ? '径向' : '抛射'}猫耳 · 伤害 ${fmt(s.damage)} · 间隔 ${fmt(s.interval)} 秒 · 寿命 ${fmt(s.life)} 秒 · 半径 ${fmt(s.radius)} · 初速 ${fmt(s.speed)} · 每枚每敌命中一次`; }
         if (id === ID.chicken) return `间隔 ${fmt(this.chickenCooldown)} 秒 · 普通秒杀 / 精英最大生命30% · ${this.evolved[id] ? '稳定掉落、经验球×2，结束吸取全部经验球' : `整次保留掉落 ${fmt(this.chickenRetention * 100)}%`} · 保留已有物品和精英宝箱 · 仅冷却加成`;
@@ -1005,7 +999,7 @@ export class Game {
             // Refresh the airborne target before this frame's fullscreen player attacks.
             if (e.jump?.phase === 'tracking') { e.jump.x = this.player.x; e.jump.y = this.player.y; }
             const dx = this.player.x - e.x, dy = this.player.y - e.y, d = Math.hypot(dx, dy) || 1;
-            const speed = CFG.enemySpeed(this.time) * (this.spinosaurusActive ? .3 : (e.slowUntil ?? 0) > this.time ? .5 : 1);
+            const speed = CFG.enemySpeed(this.time, e.elite) * (this.spinosaurusActive ? .3 : (e.slowUntil ?? 0) > this.time ? .5 : 1);
             if (enemyCanMove(e)) {
                 this.forest.chase(e, this.player, speed * dt, e.r * ENEMY_BODY_SCALE, e.navigation ??= {}, dt, e.uid);
             }

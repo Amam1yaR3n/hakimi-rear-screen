@@ -1,3 +1,4 @@
+import { BackgroundMusic } from './background-music';
 import { SkillAudio } from './skill-audio';
 import { AudioMixer } from './audio-mixer';
 import { cueBuffer, type Cue, type SoundKind } from './audio-synthesis';
@@ -8,6 +9,7 @@ type AttackVoice = { kind: 'laugh' | 'hiss' | 'charge' | 'jump' | 'impact'; offs
 const attackVolumes: Record<AttackVoice['kind'], number> = { laugh: .5, hiss: .25, charge: .5, jump: .5, impact: .5 };
 
 export class Sound {
+    readonly music = new BackgroundMusic();
     private readonly skillAudio = new SkillAudio();
     skill(event: SkillEvent) {
         if (!this.ctx || !this.master || this.muted || this.gameplayPaused) return;
@@ -55,6 +57,10 @@ export class Sound {
         const key = `${kind}:${step}:${rich}`;
         let buffer = this.cues.get(key);
         if (!buffer) { buffer = cueBuffer(this.ctx, kind, step, rich); this.cues.set(key, buffer); }
+        if (kind === 'bomb') {
+            this.mixer.play(buffer, 'alert', .55, 6);
+            return;
+        }
         const celebration = ['level', 'evolve', 'chest', 'chestMulti', 'revive'].includes(kind);
         const group = kind === 'pickup' ? 'pickup' : kind === 'ui' || kind === 'uiBack' ? 'ui' : kind === 'hurt' ? 'alert' : kind === 'hit' ? 'combat' : 'reward';
         const priority = kind === 'hurt' || kind === 'death' ? 6 : celebration ? 5 : group === 'reward' ? 4 : kind === 'pickup' ? 3 : group === 'ui' ? 4 : 1;
@@ -256,7 +262,9 @@ export class Sound {
     unlock() { this.ctx ??= new AudioContext();
         if (!this.master) { this.master = this.ctx.createGain(); this.master.gain.value = this.volume; this.master.connect(this.ctx.destination); }
         this.mixer ??= new AudioMixer(this.ctx, this.master);
+        this.skillAudio.preload(this.ctx);
         this.syncElite();
+        this.music.unlock(this.ctx);
         void this.ctx.resume(); this.loadLaugh(); this.loadHiss(); this.loadCharge(); this.loadJump(); this.makeImpact(); }
     play(kind: SoundKind, enemyId?: number, amount = 1) {
         if (kind === 'reset') { this.stopGameplay(); this.mixer?.stop(); this.last.clear(); return; }
@@ -272,7 +280,7 @@ export class Sound {
         }
         if (!this.ctx || this.muted) return;
         if (kind === 'pickup') { this.queuePickup(amount); return; }
-        if ((kind === 'hurt' || kind === 'hit') && this.gameplayPaused) return;
+        if ((kind === 'hurt' || kind === 'hit' || kind === 'bomb') && this.gameplayPaused) return;
         const now = this.ctx.currentTime;
         if (now - (this.last.get(kind) ?? -Infinity) < (kind === 'hurt' ? .12 : .06)) return;
         this.last.set(kind, now);
